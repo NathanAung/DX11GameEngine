@@ -1,5 +1,5 @@
 -- OnTheOtherSide.lua
--- Milestone 1 Vertical Slice (Beats 1 & 2)
+-- Milestone 2: Full 6-Beat Single Level (~5 min)
 -- Attached to: PlayerBall
 --
 -- Controls:
@@ -19,8 +19,9 @@ local CFG = {
     maxSpeed          = 10.5,   -- horizontal speed cap
     extraBrake        = 2.2,    -- subtle deceleration when no key is held on ground
 
-    -- Jump
-    jumpSpeed         = 8.4,    -- upward velocity on jump
+    -- Jump & Bounce
+    jumpSpeed         = 8.4,    -- upward velocity on Space jump
+    bounceSpeed       = 13.8,   -- upward velocity on bounce pads (Beats 3 & 6)
     coyoteTime        = 0.14,   -- grace window after leaving a ledge
     jumpBufferTime    = 0.12,   -- grace window if Space pressed right before landing
 
@@ -34,6 +35,7 @@ local CFG = {
     -- Respawn / Void
     startPos          = { x = 0.0, y = 1.2, z = -25.0 },
     killY             = -8.0,
+    crateKillY        = 0.0,    -- Beat 5 crate floor is y=7.5; drop past 0.0 -> respawn
 
     -- Camera (Fixed Isometric Diorama Angle - position follow only)
     camFollow         = true,
@@ -49,40 +51,67 @@ local CFG = {
     -- Textures swapped on flip
     playerTexON       = "assets/Textures/OnTheOtherSide/Player_ON.png",
     playerTexOFF      = "assets/Textures/OnTheOtherSide/Player_OFF.png",
-
-    -- Optional Bounce Pad Speed (for Milestone 2+)
-    bounceSpeed       = 13.0,
 }
 
--- Entity lists discovered in OnCreate() (prefix-indexed so you can add more easily)
+-- Solid phase blocks & obstructing walls (toggled AND crush-checked)
 local ON_BLOCK_NAMES = {
     "ON_Block_01",
     "ON_Block_02",
+    "ON_Block_03",
+    "ON_Block_04",
+    "ON_Block_05",
     "ON_Wall_01",
+    "ON_Wall_02",
+    "ON_Wall_03",
 }
 
 local OFF_BLOCK_NAMES = {
     "OFF_Block_01",
+    "OFF_Block_02",
+    "OFF_Block_03",
+    "OFF_Block_04",
     "OFF_Wall_01",
+    "OFF_Wall_02",
+    "OFF_Wall_03",
 }
 
--- Marker lights reveal the *inactive* side:
---   ON_Marker_*  turn ON when currentPhase == "OFF"
---   OFF_Marker_* turn ON when currentPhase == "ON"
+-- Thin phase-only interactive pads (toggled with phase, excluded from crush checks)
+local ON_EXTRA_NAMES = {
+    "ON_Bounce_01",
+    "ON_Switch_02",
+}
+
+local OFF_EXTRA_NAMES = {
+    "OFF_Bounce_01",
+    "OFF_Bounce_02",
+}
+
+-- Marker lights + glowing UnlitColor orbs (reveal the *inactive* opposite side)
 local ON_MARKER_NAMES = {
-    "ON_Marker_01",
-    "ON_Marker_02",
-    "ON_Marker_03",
-    "ON_MarkerOrb_01",
-    "ON_MarkerOrb_02",
-    "ON_MarkerOrb_03",
+    "ON_Marker_01", "ON_MarkerOrb_01",
+    "ON_Marker_02", "ON_MarkerOrb_02",
+    "ON_Marker_03", "ON_MarkerOrb_03",
+    "ON_Marker_04", "ON_MarkerOrb_04",
+    "ON_Marker_05", "ON_MarkerOrb_05",
+    "ON_Marker_06", "ON_MarkerOrb_06",
+    "ON_Marker_07", "ON_MarkerOrb_07",
+    "ON_Marker_08", "ON_MarkerOrb_08",
+    "ON_Marker_09", "ON_MarkerOrb_09",
 }
 
 local OFF_MARKER_NAMES = {
-    "OFF_Marker_01",
-    "OFF_Marker_02",
-    "OFF_MarkerOrb_01",
-    "OFF_MarkerOrb_02",
+    "OFF_Marker_01", "OFF_MarkerOrb_01",
+    "OFF_Marker_02", "OFF_MarkerOrb_02",
+    "OFF_Marker_03", "OFF_MarkerOrb_03",
+    "OFF_Marker_04", "OFF_MarkerOrb_04",
+    "OFF_Marker_05", "OFF_MarkerOrb_05",
+    "OFF_Marker_06", "OFF_MarkerOrb_06",
+    "OFF_Marker_07", "OFF_MarkerOrb_07",
+}
+
+-- Persistent movable crates (stay where pushed, respawn if fallen past crateKillY or crushed)
+local CRATE_NAMES = {
+    "SHARED_Crate_01",
 }
 
 -- ============================================================
@@ -98,21 +127,25 @@ local flashTimer        = 0.0
 local flashColor        = { r = 1.0, g = 0.8, b = 0.4, a = 0.0 }
 local bannerTimer       = 0.0
 
--- Ground tracking: store entity names (NOT the raw 'other' userdata from OnCollisionEnter,
--- because PhysicsManager.cpp passes an lvalue ScriptEntity that sol2 pushes by stack pointer).
+-- Ground tracking: store entity names ONLY (never raw 'other' userdata from OnCollisionEnter)
 local groundEntities    = {}     -- name -> true
 local coyoteTimer       = 0.0
 local jumpBufferTimer   = 0.0
 
--- Respawn state (1-frame SetActive cycle to teleport live Jolt body)
+-- Player respawn state (1-frame SetActive cycle to teleport live Jolt body)
 local checkpointPos     = { x = CFG.startPos.x, y = CFG.startPos.y, z = CFG.startPos.z }
 local checkpointHit     = {}
 local respawnTimer      = 0.0
 local awaitingRespawn   = false
 
+-- Crate state: { entity, spawn, half, awaitingRespawn, respawnTimer }
+local crates            = {}
+
 -- Cached references
-local onBlocks          = {}     -- { entity, pos, half }
-local offBlocks         = {}     -- { entity, pos, half }
+local onBlocks          = {}
+local offBlocks         = {}
+local onExtras          = {}
+local offExtras         = {}
 local onMarkers         = {}
 local offMarkers        = {}
 local sunLight          = nil
@@ -145,7 +178,7 @@ local function CacheBlockList(names)
                 half = { x = s.x * 0.5, y = s.y * 0.5, z = s.z * 0.5 },
             }
         else
-            print("[OnTheOtherSide] Warning: missing entity " .. names[i])
+            print("[OnTheOtherSide] Warning: missing block " .. names[i])
         end
     end
     return list
@@ -164,6 +197,29 @@ local function CacheEntityList(names)
     return list
 end
 
+local function CacheCrates(names)
+    local list = {}
+    for i = 1, #names do
+        local ent = Scene.FindEntityByName(names[i])
+        if ent then
+            local tf = ent:GetTransform()
+            local p = tf.position
+            local s = tf.scale
+            list[#list + 1] = {
+                name = names[i],
+                entity = ent,
+                spawn = { x = p.x, y = p.y, z = p.z },
+                half = { x = s.x * 0.5, y = s.y * 0.5, z = s.z * 0.5 },
+                awaitingRespawn = false,
+                respawnTimer = 0.0,
+            }
+        else
+            print("[OnTheOtherSide] Warning: missing crate " .. names[i])
+        end
+    end
+    return list
+end
+
 local function SphereIntersectsAABB(p, r, bPos, bHalf)
     local cx = math.max(bPos.x - bHalf.x, math.min(p.x, bPos.x + bHalf.x))
     local cy = math.max(bPos.y - bHalf.y, math.min(p.y, bPos.y + bHalf.y))
@@ -172,6 +228,13 @@ local function SphereIntersectsAABB(p, r, bPos, bHalf)
     local dy = p.y - cy
     local dz = p.z - cz
     return (dx * dx + dy * dy + dz * dz) < (r * r)
+end
+
+local function AABBIntersectsAABB(aPos, aHalf, bPos, bHalf, shrink)
+    local s = shrink or 0.0
+    return math.abs(aPos.x - bPos.x) < (aHalf.x + bHalf.x - s)
+       and math.abs(aPos.y - bPos.y) < (aHalf.y + bHalf.y - s)
+       and math.abs(aPos.z - bPos.z) < (aHalf.z + bHalf.z - s)
 end
 
 local function CheckCrush(targetList)
@@ -184,6 +247,50 @@ local function CheckCrush(targetList)
         end
     end
     return false, nil
+end
+
+local function BeginCrateRespawn(crate, delaySec)
+    if crate.awaitingRespawn then return end
+    crate.awaitingRespawn = true
+    crate.respawnTimer = delaySec or 0.05
+    crate.entity:SetActive(false)
+    crate.entity:GetTransform():SetPosition(crate.spawn.x, crate.spawn.y, crate.spawn.z)
+end
+
+local function CheckCratesCrushed(targetList)
+    for i = 1, #crates do
+        local c = crates[i]
+        if not c.awaitingRespawn and c.entity:IsActive() then
+            local cp = c.entity:GetTransform().position
+            for j = 1, #targetList do
+                local b = targetList[j]
+                if AABBIntersectsAABB(cp, c.half, b.pos, b.half, 0.18) then
+                    print("[OnTheOtherSide] Crate " .. c.name .. " crushed by " .. b.name .. " -> respawning")
+                    BeginCrateRespawn(c, 0.15)
+                    break
+                end
+            end
+        end
+    end
+end
+
+local function UpdateCrates(dt)
+    for i = 1, #crates do
+        local c = crates[i]
+        if c.awaitingRespawn then
+            c.respawnTimer = c.respawnTimer - dt
+            if c.respawnTimer <= 0.0 then
+                c.entity:SetActive(true)
+                c.awaitingRespawn = false
+            end
+        else
+            local cp = c.entity:GetTransform().position
+            if cp.y < CFG.crateKillY then
+                print("[OnTheOtherSide] Crate " .. c.name .. " fell below crateKillY -> respawning")
+                BeginCrateRespawn(c, 0.2)
+            end
+        end
+    end
 end
 
 local function PruneGroundContacts()
@@ -223,7 +330,7 @@ end
 local function ApplyPhaseState(silent)
     local isOn = (currentPhase == "ON")
 
-    -- Toggle phase geometry & obstructing walls
+    -- Toggle solid phase blocks & obstructing walls
     for i = 1, #onBlocks do
         onBlocks[i].entity:SetActive(isOn)
     end
@@ -231,7 +338,15 @@ local function ApplyPhaseState(silent)
         offBlocks[i].entity:SetActive(not isOn)
     end
 
-    -- Toggle ghost marker lights (reveal the *opposite* inactive side)
+    -- Toggle thin phase-only bounce pads & switches
+    for i = 1, #onExtras do
+        onExtras[i]:SetActive(isOn)
+    end
+    for i = 1, #offExtras do
+        offExtras[i]:SetActive(not isOn)
+    end
+
+    -- Toggle ghost marker lights & glowing orbs (reveal the *opposite* inactive side)
     for i = 1, #onMarkers do
         onMarkers[i]:SetActive(not isOn)
     end
@@ -311,6 +426,7 @@ local function TryFlipPhase()
     -- so the player vanishes cleanly instead of being ejected by Jolt,
     -- while STILL completing the phase flip naturally!
     local crushed, hitName = CheckCrush(targetBlocks)
+    CheckCratesCrushed(targetBlocks)
 
     currentPhase = targetPhase
     flipCount = flipCount + 1
@@ -330,8 +446,11 @@ end
 function OnCreate()
     onBlocks      = CacheBlockList(ON_BLOCK_NAMES)
     offBlocks     = CacheBlockList(OFF_BLOCK_NAMES)
+    onExtras      = CacheEntityList(ON_EXTRA_NAMES)
+    offExtras     = CacheEntityList(OFF_EXTRA_NAMES)
     onMarkers     = CacheEntityList(ON_MARKER_NAMES)
     offMarkers    = CacheEntityList(OFF_MARKER_NAMES)
+    crates        = CacheCrates(CRATE_NAMES)
 
     sunLight      = Scene.FindEntityByName("SunLight")
     mainCam       = Scene.FindEntityByName("MainCamera")
@@ -364,12 +483,15 @@ function OnCreate()
         )
     end
 
-    print("[OnTheOtherSide] Milestone 1 initialized.")
+    print("[OnTheOtherSide] Milestone 2 initialized.")
 end
 
 function OnUpdate(dt)
     -- Clamp huge dt spikes
     if dt > 0.05 then dt = 0.05 end
+
+    -- Always update crate void-respawn timers even while player is respawning
+    UpdateCrates(dt)
 
     -- Update screen flash fade even during respawn/win
     if flashTimer > 0.0 then
@@ -523,23 +645,27 @@ function OnCollisionEnter(other)
         groundEntities[name] = true
     end
 
-    -- Bounce pads (ready for Milestone 2)
+    -- Bounce pads (active phase only)
     if string.find(name, "_Bounce_") then
         local v = self:GetLinearVelocity()
         self:SetLinearVelocity(v.x, CFG.bounceSpeed, v.z)
         groundEntities[name] = nil
+        coyoteTimer = 0.0
         if sfxJump then sfxJump:PlayAudio() end
         return
     end
 
-    -- Checkpoint pads
+    -- Checkpoint pads (automatically lights CheckpointLight_XX green!)
     if string.find(name, "_Checkpoint_") and not checkpointHit[name] then
         checkpointHit[name] = true
         checkpointPos = { x = oPos.x, y = topY + 1.2, z = oPos.z }
-        local cpLight = Scene.FindEntityByName("CheckpointLight_01")
-        if cpLight then
-            cpLight:SetLightColor(0.25, 1.0, 0.45)
-            cpLight:SetLightIntensity(5.5)
+        local idx = string.match(name, "_(%d+)$")
+        if idx then
+            local cpLight = Scene.FindEntityByName("CheckpointLight_" .. idx)
+            if cpLight then
+                cpLight:SetLightColor(0.25, 1.0, 0.45)
+                cpLight:SetLightIntensity(5.5)
+            end
         end
         ShowBanner("CHECKPOINT", 0.35, 1.0, 0.55, 1.1)
         if sfxSwitch then sfxSwitch:PlayAudio() end
@@ -547,17 +673,15 @@ function OnCollisionEnter(other)
     end
 
     -- Goal monolith
-    if name == "SHARED_Goal" or name == "SHARED_GoalPad" then
-        if name == "SHARED_Goal" then
-            gameWon = true
-            self:SetLinearVelocity(0.0, 0.0, 0.0)
-            ShowBanner(
-                "SLICE COMPLETE  |  " .. FormatTime(elapsedTime) .. "  |  FLIPS: " .. tostring(flipCount) .. "  (ENTER: REPLAY)",
-                1.0, 0.96, 0.86, 0.0
-            )
-            TriggerFlash(1.0, 1.0, 1.0, 0.35, 0.35)
-            if sfxGoal then sfxGoal:PlayAudio() end
-        end
+    if name == "SHARED_Goal" then
+        gameWon = true
+        self:SetLinearVelocity(0.0, 0.0, 0.0)
+        ShowBanner(
+            "ON THE OTHER SIDE  |  " .. FormatTime(elapsedTime) .. "  |  FLIPS: " .. tostring(flipCount) .. "  (ENTER: REPLAY)",
+            1.0, 0.96, 0.86, 0.0
+        )
+        TriggerFlash(1.0, 1.0, 1.0, 0.38, 0.38)
+        if sfxGoal then sfxGoal:PlayAudio() end
     end
 end
 

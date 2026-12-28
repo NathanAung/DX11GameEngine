@@ -328,11 +328,12 @@ Not required—the entire game ships without touching C++—but these would be t
 - [x] Register all assets in `enginefiles/AssetRegistry.json` and mirror into `out/build/x64-Release/bin/`
 - [ ] Playtest jump feel, obstructing wall crush detection, and marker light readability — note any tweaks before Milestone 2
 
-### Milestone 2 — Interactive Objects & Full 5-Minute Level (Beats 3–6)
-- [ ] Write `assets/Scripts/SwitchPlate.lua` (permanent + hold modes, occupant pruning)
-- [ ] Place bounce pads, permanent switch + door, movable crate + hold switch + door, checkpoints, and `SHARED_Goal`
-- [ ] Build out Beats 3–6 and verify marker lights stay within the `MAX_LIGHTS = 16` frustum budget
-- [ ] Playtest full start-to-goal flow and tune difficulty to ~5 minutes
+### Milestone 2 — Interactive Objects & Full 5-Minute Level (Beats 3–6) *(Built — ready to playtest!)*
+- [x] Write `assets/Scripts/SwitchPlate.lua` (permanent + hold modes, safe name-based occupant pruning)
+- [x] Add Crate, Permanent Switch, Hold Switch, and Door brutalist textures + register in `AssetRegistry.json`
+- [x] Upgrade `OnTheOtherSide.lua` with bounce pads, dynamic crate void/crush respawn, per-checkpoint lights (`01`–`05`), and full Beat 1–6 wiring
+- [x] Build out Beats 3–6 inside `assets/Scenes/OnTheOtherSide.json` with glowing marker orbs and verify `MAX_LIGHTS = 16` frustum budget
+- [ ] Playtest full start-to-goal flow and tune difficulty/spacing to ~5 minutes before Milestone 3
 
 ### Milestone 3 — Brutalist Polish, Audio & HUD
 - [ ] Finalize brutalist concrete/slate PBR materials + stark amber/cyan lighting balance
@@ -359,3 +360,5 @@ Not required—the entire game ships without touching C++—but these would be t
 - **Draft 1 (2026-12-28):** Initial design & Step Engine implementation blueprint created.
 - **Draft 2 (2026-12-28):** Locked in Jump (`Space`) + Flip (`E`), fixed isometric diorama camera, Option 2 crush safety (sphere-vs-AABB), dedicated marker lights (`MAX_LIGHTS` budgeted), removed speed strip, added persistent respawning crate, hold & permanent switches, switch-activated doors, minimalist brutalist sci-fi aesthetic, single 5-minute level containing every mechanic, and verified 1-frame `SetActive` Jolt respawn pattern against `Systems.cpp`.
 - **Draft 3 (2026-12-29):** Playtest adjustments—added `UnlitColor` marker orb spheres at every marker light for void readability, raised hallway/crush walls above max jump apex (`height = 6.0`, top `y = 5.4–6.0` vs. jump bottom `y ≈ 3.6`), and updated crush flow so the phase flip always completes visibly before respawning.
+- **Draft 4 (2026-12-29):** Completed Milestone 2—added `SwitchPlate.lua`, Crate/Switch/Door textures, Beat 3 (`Ascent` bounce pads + mid-air flip), Beat 4 (`The Lock` permanent switch + Door 01), Beat 5 (`Counterweight` persistent respawning crate + hold switch + Door 02), Beat 6 (`The Other Side` finale with `ON_Switch_02` + Door 03 + Goal Monolith), and Checkpoints 01–05.
+- **Draft 5 (2026-12-29):** Milestone 2 playtest adjustments—widened jump/bounce gaps across Beats 3–6 (`5.2–6.0` flat jumps, `9.0–11.5` bounce launches), added `ON_Marker_09` & `ON_MarkerOrb_09` for `ON_Switch_02`, lowered `SHARED_Crate_01` mass to `0.5`, set `SHARED_HoldSwitch_01` `position.y` to `7.5`, and raised all marker point light intensities to `15.0`.
