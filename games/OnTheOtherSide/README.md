@@ -101,15 +101,15 @@ Every requested feature works within Step Engine's current C++ / Lua capabilitie
 ### 4.3 Phase Flip (`E`)
 1. Check `flipCooldown <= 0`.
 2. **Crush Check (BEFORE flipping!):** Test the player sphere against every axis-aligned box belonging to the target phase (see §4.4).
-   - If crushed → trigger crush SFX, red screen flash, brief freeze/shake (`~0.25s`), and respawn at checkpoint!
-3. If safe:
+3. **Always flip the phase naturally:**
    - Toggle `currentPhase` between `"ON"` and `"OFF"`.
    - Swap `ON` / `OFF` geometry & obstructing walls (`SetActive`).
-   - Swap `ON` / `OFF` dedicated marker lights (`SetActive` — see §4.5).
+   - Swap `ON` / `OFF` dedicated marker lights **and** their unlit sphere orbs (`SetActive` — see §4.5).
    - Mutate `SunLight` color & intensity (Warm Amber ↔ Cool Cyan).
    - Swap player core albedo (`assets/Textures/Player_ON.png` ↔ `Player_OFF.png`).
-   - Trigger HUD badge update, brief tinted screen flash, and flip SFX.
-   - Because `PlayerBall` itself is never deactivated during a safe flip, **its Jolt momentum carries across phases automatically!**
+   - Trigger HUD badge update, brief tinted screen flash (skipped if crushed so the red flash takes priority), and flip SFX.
+4. **If crushed:** immediately trigger the crush red flash, fail SFX, `"CRUSHED"` banner, and 1-frame `SetActive` checkpoint respawn so the wall visibly snaps shut where the player stood without Jolt violently ejecting them.
+5. **If safe:** because `PlayerBall` itself is never deactivated during a safe flip, **its Jolt momentum carries across phases automatically!**
 
 ### 4.4 Overlap / "Crush" Safety — Option 2 (Checkpoint Reset)
 - **Rule:** Flipping while inside a solid platform or obstructing wall on the other side **crushes** the player and resets them to the current checkpoint.
@@ -130,14 +130,15 @@ Every requested feature works within Step Engine's current C++ / Lua capabilitie
 - **Optional feedback:** Play `game_over.wav`, flash a dark-red `HUD_PhaseFlash` sprite (`rgba = 0.85, 0.12, 0.12, 0.45`), and show `"CRUSHED"` briefly before teleporting back to the checkpoint.
 - **Optional crate safety:** Run the same check on `SHARED_Crate_*` entities if you want crates crushed by a wall to respawn cleanly at their crate spawn position rather than getting shoved sideways by Jolt.
 
-### 4.5 Ghost Signifiers — Dedicated Marker Lights
-- **Goal:** Let players read where *inactive-side* platforms and walls will appear before pressing `E`.
+### 4.5 Ghost Signifiers — Dedicated Marker Lights + Glowing Orbs
+- **Goal:** Let players read where *inactive-side* platforms and walls will appear before pressing `E`—even when floating over open void with no nearby surface to catch a Point light.
 - **How it works:**
-  - When **`ON`** side is active → **`ON_`** geometry is active + **`OFF_Marker_*`** Point lights are **ON** (cool cyan glow).
-  - When **`OFF`** side is active → **`OFF_`** geometry is active + **`ON_Marker_*`** Point lights are **ON** (warm amber glow).
+  - Every `ON_Marker_*` / `OFF_Marker_*` Point light is paired with a small **`UnlitColor` sphere orb** (`ON_MarkerOrb_*` / `OFF_MarkerOrb_*`, scale `0.65`, no collider, no shadow casting) placed at the exact center of the light.
+  - When **`ON`** side is active → **`ON_`** geometry is active + **`OFF_Marker_*`** Point lights & **`OFF_MarkerOrb_*`** cyan orbs are **ON**.
+  - When **`OFF`** side is active → **`OFF_`** geometry is active + **`ON_Marker_*`** Point lights & **`ON_MarkerOrb_*`** amber orbs are **ON**.
 - **Important Engine Lighting Notes:**
   1. **`MAX_LIGHTS = 16`:** Step Engine supports **16 active lights total** per frame (`include/Engine/Renderer.h:46`). With 1 `SunLight` (Directional), you have **15 Point/Spot lights** available on screen at once. Because `RenderSystem` frustum-culls by range sphere and sorts by camera distance, you can place *more* than 16 markers across the full 5-minute level—just keep **at most ~10–12 active marker lights simultaneously inside the camera view** (plus 1–2 for the Goal/active switches).
-  2. **Point lights need a nearby surface to shine on!** In open empty air, a Point light casts nothing visible. Position marker lights just above/beside `SHARED_` floors, walls, or monolith columns so they cast crisp stark cyan/amber pools showing where the hidden block will materialize. *(If a ghost platform floats totally isolated in void, consider pairing a marker light with a tiny thin brutalist corner pylon.)*
+  2. **Orbs solve mid-air readability:** Point lights alone are invisible in open air, so the companion `UnlitColor` orb ensures every hidden platform and wall reads clearly even far from `SHARED_` geometry.
 
 ### 4.6 Cross-Phase Interactive Objects
 
@@ -357,3 +358,4 @@ Not required—the entire game ships without touching C++—but these would be t
 ### Changelog
 - **Draft 1 (2026-12-28):** Initial design & Step Engine implementation blueprint created.
 - **Draft 2 (2026-12-28):** Locked in Jump (`Space`) + Flip (`E`), fixed isometric diorama camera, Option 2 crush safety (sphere-vs-AABB), dedicated marker lights (`MAX_LIGHTS` budgeted), removed speed strip, added persistent respawning crate, hold & permanent switches, switch-activated doors, minimalist brutalist sci-fi aesthetic, single 5-minute level containing every mechanic, and verified 1-frame `SetActive` Jolt respawn pattern against `Systems.cpp`.
+- **Draft 3 (2026-12-29):** Playtest adjustments—added `UnlitColor` marker orb spheres at every marker light for void readability, raised hallway/crush walls above max jump apex (`height = 6.0`, top `y = 5.4–6.0` vs. jump bottom `y ≈ 3.6`), and updated crush flow so the phase flip always completes visibly before respawning.

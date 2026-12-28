@@ -32,7 +32,7 @@ local CFG = {
     crushRespawnWait  = 0.45,   -- brief pause showing red flash & "CRUSHED" banner
 
     -- Respawn / Void
-    startPos          = { x = 0.0, y = 1.2, z = -1.5 },
+    startPos          = { x = 0.0, y = 1.2, z = -25.0 },
     killY             = -8.0,
 
     -- Camera (Fixed Isometric Diorama Angle - position follow only)
@@ -73,11 +73,16 @@ local ON_MARKER_NAMES = {
     "ON_Marker_01",
     "ON_Marker_02",
     "ON_Marker_03",
+    "ON_MarkerOrb_01",
+    "ON_MarkerOrb_02",
+    "ON_MarkerOrb_03",
 }
 
 local OFF_MARKER_NAMES = {
     "OFF_Marker_01",
     "OFF_Marker_02",
+    "OFF_MarkerOrb_01",
+    "OFF_MarkerOrb_02",
 }
 
 -- ============================================================
@@ -303,16 +308,20 @@ local function TryFlipPhase()
     local targetBlocks = (targetPhase == "ON") and onBlocks or offBlocks
 
     -- Option 2 Crush Safety: test overlap BEFORE enabling target phase geometry
+    -- so the player vanishes cleanly instead of being ejected by Jolt,
+    -- while STILL completing the phase flip naturally!
     local crushed, hitName = CheckCrush(targetBlocks)
-    if crushed then
-        print("[OnTheOtherSide] CRUSHED by " .. tostring(hitName) .. " on flip to " .. targetPhase)
-        BeginRespawn("CRUSHED", CFG.crushRespawnWait, 1.0, 0.28, 0.24)
-        return
-    end
 
     currentPhase = targetPhase
     flipCount = flipCount + 1
-    ApplyPhaseState(false)
+    ApplyPhaseState(crushed)
+
+    if crushed then
+        print("[OnTheOtherSide] CRUSHED by " .. tostring(hitName) .. " on flip to " .. targetPhase)
+        if sfxFlip then sfxFlip:PlayAudio() end
+        BeginRespawn("CRUSHED", CFG.crushRespawnWait, 1.0, 0.28, 0.24)
+        return
+    end
 end
 
 -- ============================================================
