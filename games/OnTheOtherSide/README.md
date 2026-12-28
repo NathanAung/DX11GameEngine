@@ -335,10 +335,11 @@ Not required—the entire game ships without touching C++—but these would be t
 - [x] Build out Beats 3–6 inside `assets/Scenes/OnTheOtherSide.json` with glowing marker orbs and verify `MAX_LIGHTS = 16` frustum budget
 - [ ] Playtest full start-to-goal flow and tune difficulty/spacing to ~5 minutes before Milestone 3
 
-### Milestone 3 — Brutalist Polish, Audio & HUD
-- [ ] Finalize brutalist concrete/slate PBR materials + stark amber/cyan lighting balance
-- [ ] Hook up HUD entities (`HUD_PhaseText`, `HUD_StatsText`, `HUD_HintText`, `HUD_BannerText`, `HUD_PhaseFlash`)
-- [ ] Hook up placeholder audio assets (swap in custom SFX/ambience as you make them)
+### Milestone 3 — Brutalist Polish, Audio & HUD *(In Progress — Audio Sourcing Pending)*
+- [x] Finalize brutalist concrete/slate PBR materials + stark amber/cyan lighting balance
+- [x] Add Title state (`"ON THE OTHER SIDE -- PRESS SPACE OR ENTER"`), `HUD_ZoneText` (`01 // THRESHOLD` .. `06 // THE OTHER SIDE`), `RESETS` counter, crate reset banner, dimmed gameplay hint, and win summary screen
+- [x] Verify `RuntimeTemplate/DX11Runtime.exe` and `AssetRegistry.json` export readiness
+- [ ] Source final custom audio assets & wire audio hookups *(intentionally deferred)*
 - [ ] Export standalone build via **Export Game** and verify full playthrough from `data.pak`
 
 ---
@@ -362,3 +363,4 @@ Not required—the entire game ships without touching C++—but these would be t
 - **Draft 3 (2026-12-29):** Playtest adjustments—added `UnlitColor` marker orb spheres at every marker light for void readability, raised hallway/crush walls above max jump apex (`height = 6.0`, top `y = 5.4–6.0` vs. jump bottom `y ≈ 3.6`), and updated crush flow so the phase flip always completes visibly before respawning.
 - **Draft 4 (2026-12-29):** Completed Milestone 2—added `SwitchPlate.lua`, Crate/Switch/Door textures, Beat 3 (`Ascent` bounce pads + mid-air flip), Beat 4 (`The Lock` permanent switch + Door 01), Beat 5 (`Counterweight` persistent respawning crate + hold switch + Door 02), Beat 6 (`The Other Side` finale with `ON_Switch_02` + Door 03 + Goal Monolith), and Checkpoints 01–05.
 - **Draft 5 (2026-12-29):** Milestone 2 playtest adjustments—widened jump/bounce gaps across Beats 3–6 (`5.2–6.0` flat jumps, `9.0–11.5` bounce launches), added `ON_Marker_09` & `ON_MarkerOrb_09` for `ON_Switch_02`, lowered `SHARED_Crate_01` mass to `0.5`, set `SHARED_HoldSwitch_01` `position.y` to `7.5`, and raised all marker point light intensities to `15.0`.
+- **Draft 6 (2026-12-29):** Milestone 3 (non-audio)—added `TITLE` / `PLAYING` / `WON` state machine, stacked top-left HUD with `HUD_ZoneText` (`01 // THRESHOLD`–`06 // THE OTHER SIDE`), `CRUSHES` / `FALLS` run summary, `"CRATE RESET"` banner, ASCII-safe banner strings for `stb_truetype`, and verified standalone export readiness. Audio hookups deferred pending final asset selection.

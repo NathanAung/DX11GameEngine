@@ -266,12 +266,12 @@
                                              },
                       "TextRendererComponent":  {
                                                     "IsActive":  true,
-                                                    "Text":  "WASD: Move   SPACE: Jump   E: Flip   R: Reset",
+                                                    "Text":  "WASD Move  |  SPACE Jump  |  E Flip  |  R Reset",
                                                     "FontID":  14710747089227997418,
                                                     "FontSize":  20.0,
                                                     "Position":  [
-                                                                     20.0,
-                                                                     30.0
+                                                                     20,
+                                                                     22
                                                                  ],
                                                     "Color":  [
                                                                   0.75,
@@ -307,12 +307,12 @@
                                              },
                       "TextRendererComponent":  {
                                                     "IsActive":  true,
-                                                    "Text":  "Banner text",
+                                                    "Text":  "ON THE OTHER SIDE  --  PRESS SPACE OR ENTER",
                                                     "FontID":  11589594087853715167,
                                                     "FontSize":  32.0,
                                                     "Position":  [
-                                                                     20.0,
-                                                                     110.0
+                                                                     20,
+                                                                     130
                                                                  ],
                                                     "Color":  [
                                                                   1.0,
@@ -1650,8 +1650,8 @@
                                                     "FontID":  7985865248363776622,
                                                     "FontSize":  36.0,
                                                     "Position":  [
-                                                                     20.0,
-                                                                     85.0
+                                                                     20,
+                                                                     78
                                                                  ],
                                                     "Color":  [
                                                                   1.0,
@@ -1687,12 +1687,12 @@
                                              },
                       "TextRendererComponent":  {
                                                     "IsActive":  true,
-                                                    "Text":  "00:00.0  |  FLIPS: 0",
+                                                    "Text":  "00:00.0  |  FLIPS: 0  |  RESETS: 0",
                                                     "FontID":  13714719095220767461,
                                                     "FontSize":  24.0,
                                                     "Position":  [
-                                                                     20.0,
-                                                                     55.0
+                                                                     20,
+                                                                     48
                                                                  ],
                                                     "Color":  [
                                                                   0.9200000166893005,
@@ -5752,6 +5752,47 @@
                                                                   ],
                                                     "Roughness":  0,
                                                     "Metallic":  0
+                                                }
+                  },
+                  {
+                      "EntityID":  1120,
+                      "NameComponent":  {
+                                            "Name":  "HUD_ZoneText",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "TextRendererComponent":  {
+                                                    "IsActive":  true,
+                                                    "Text":  "01 // THRESHOLD",
+                                                    "FontID":  14710747089227997418,
+                                                    "FontSize":  20,
+                                                    "Position":  [
+                                                                     20,
+                                                                     100
+                                                                 ],
+                                                    "Color":  [
+                                                                  0.78,
+                                                                  0.82,
+                                                                  0.88,
+                                                                  0.9
+                                                              ]
                                                 }
                   }
               ]

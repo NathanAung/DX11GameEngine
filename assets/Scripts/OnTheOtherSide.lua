@@ -1,13 +1,17 @@
 -- OnTheOtherSide.lua
--- Milestone 2: Full 6-Beat Single Level (~5 min)
+-- Milestone 3: Full 6-Beat Level + Title State, Zone HUD & Polish
 -- Attached to: PlayerBall
 --
+-- Note: Audio hookups are intentionally left on existing placeholders for now
+-- until final audio assets are selected.
+--
 -- Controls:
+--   Space / Enter : Start (on Title screen)
 --   WASD / Arrows : Roll
 --   Space         : Jump
 --   E             : Phase Flip (ON <-> OFF)
 --   R             : Reset to Checkpoint
---   Enter         : Restart (after reaching Goal)
+--   Enter         : Replay (after reaching Goal)
 
 -- ============================================================
 -- EDITABLE CONFIG & TUNING
@@ -51,6 +55,15 @@ local CFG = {
     -- Textures swapped on flip
     playerTexON       = "assets/Textures/OnTheOtherSide/Player_ON.png",
     playerTexOFF      = "assets/Textures/OnTheOtherSide/Player_OFF.png",
+}
+
+local ZONE_NAMES = {
+    [1] = "01 // THRESHOLD",
+    [2] = "02 // DIVISION",
+    [3] = "03 // ASCENT",
+    [4] = "04 // THE LOCK",
+    [5] = "05 // COUNTERWEIGHT",
+    [6] = "06 // THE OTHER SIDE",
 }
 
 -- Solid phase blocks & obstructing walls (toggled AND crush-checked)
@@ -117,10 +130,13 @@ local CRATE_NAMES = {
 -- ============================================================
 -- RUNTIME STATE
 -- ============================================================
-local currentPhase      = "ON"   -- "ON" or "OFF"
+local gameState         = "TITLE" -- "TITLE", "PLAYING", "WON"
+local currentPhase      = "ON"    -- "ON" or "OFF"
+local currentZone       = 1
 local flipCount         = 0
+local crushCount        = 0
+local fallCount         = 0
 local elapsedTime       = 0.0
-local gameWon           = false
 
 local flipTimer         = 0.0
 local flashTimer        = 0.0
@@ -138,7 +154,7 @@ local checkpointHit     = {}
 local respawnTimer      = 0.0
 local awaitingRespawn   = false
 
--- Crate state: { entity, spawn, half, awaitingRespawn, respawnTimer }
+-- Crate state: { name, entity, spawn, half, awaitingRespawn, respawnTimer }
 local crates            = {}
 
 -- Cached references
@@ -157,6 +173,8 @@ local sfxGoal           = nil
 local sfxSwitch         = nil
 local hudPhaseText      = nil
 local hudStatsText      = nil
+local hudHintText       = nil
+local hudZoneText       = nil
 local hudBannerText     = nil
 local hudFlash          = nil
 
@@ -249,12 +267,38 @@ local function CheckCrush(targetList)
     return false, nil
 end
 
-local function BeginCrateRespawn(crate, delaySec)
+local function TriggerFlash(r, g, b, a, duration)
+    flashColor.r = r
+    flashColor.g = g
+    flashColor.b = b
+    flashColor.a = a
+    flashTimer = duration or CFG.flashDuration
+end
+
+local function ShowBanner(text, r, g, b, duration)
+    if not hudBannerText then return end
+    hudBannerText:SetText(text)
+    hudBannerText:SetTextColor(r, g, b, 1.0)
+    bannerTimer = duration or 0.0
+end
+
+local function SetZone(zoneIndex)
+    if zoneIndex <= currentZone then return end
+    currentZone = zoneIndex
+    if hudZoneText then
+        hudZoneText:SetText(ZONE_NAMES[currentZone] or "")
+    end
+end
+
+local function BeginCrateRespawn(crate, delaySec, reason)
     if crate.awaitingRespawn then return end
     crate.awaitingRespawn = true
     crate.respawnTimer = delaySec or 0.05
     crate.entity:SetActive(false)
     crate.entity:GetTransform():SetPosition(crate.spawn.x, crate.spawn.y, crate.spawn.z)
+    if gameState == "PLAYING" and reason then
+        ShowBanner(reason, 1.0, 0.80, 0.35, 1.0)
+    end
 end
 
 local function CheckCratesCrushed(targetList)
@@ -266,7 +310,7 @@ local function CheckCratesCrushed(targetList)
                 local b = targetList[j]
                 if AABBIntersectsAABB(cp, c.half, b.pos, b.half, 0.18) then
                     print("[OnTheOtherSide] Crate " .. c.name .. " crushed by " .. b.name .. " -> respawning")
-                    BeginCrateRespawn(c, 0.15)
+                    BeginCrateRespawn(c, 0.15, "CRATE RESET")
                     break
                 end
             end
@@ -287,7 +331,7 @@ local function UpdateCrates(dt)
             local cp = c.entity:GetTransform().position
             if cp.y < CFG.crateKillY then
                 print("[OnTheOtherSide] Crate " .. c.name .. " fell below crateKillY -> respawning")
-                BeginCrateRespawn(c, 0.2)
+                BeginCrateRespawn(c, 0.2, "CRATE RESET")
             end
         end
     end
@@ -306,25 +350,19 @@ local function PruneGroundContacts()
     return count > 0
 end
 
-local function TriggerFlash(r, g, b, a, duration)
-    flashColor.r = r
-    flashColor.g = g
-    flashColor.b = b
-    flashColor.a = a
-    flashTimer = duration or CFG.flashDuration
-end
-
-local function ShowBanner(text, r, g, b, duration)
-    if not hudBannerText then return end
-    hudBannerText:SetText(text)
-    hudBannerText:SetTextColor(r, g, b, 1.0)
-    bannerTimer = duration or 0.0
-end
-
 local function FormatTime(t)
     local mins = math.floor(t / 60)
     local secs = t - mins * 60
     return string.format("%02d:%04.1f", mins, secs)
+end
+
+local function UpdateStatsHUD()
+    if not hudStatsText then return end
+    hudStatsText:SetText(
+        FormatTime(elapsedTime) ..
+        "  |  FLIPS: " .. tostring(flipCount) ..
+        "  |  RESETS: " .. tostring(crushCount + fallCount)
+    )
 end
 
 local function ApplyPhaseState(silent)
@@ -416,7 +454,7 @@ local function BeginRespawn(bannerMsg, delaySec, r, g, b)
 end
 
 local function TryFlipPhase()
-    if flipTimer > 0.0 or awaitingRespawn or gameWon then return end
+    if flipTimer > 0.0 or awaitingRespawn or gameState ~= "PLAYING" then return end
     flipTimer = CFG.flipCooldown
 
     local targetPhase = (currentPhase == "ON") and "OFF" or "ON"
@@ -433,6 +471,7 @@ local function TryFlipPhase()
     ApplyPhaseState(crushed)
 
     if crushed then
+        crushCount = crushCount + 1
         print("[OnTheOtherSide] CRUSHED by " .. tostring(hitName) .. " on flip to " .. targetPhase)
         if sfxFlip then sfxFlip:PlayAudio() end
         BeginRespawn("CRUSHED", CFG.crushRespawnWait, 1.0, 0.28, 0.24)
@@ -463,15 +502,22 @@ function OnCreate()
 
     hudPhaseText  = Scene.FindEntityByName("HUD_PhaseText")
     hudStatsText  = Scene.FindEntityByName("HUD_StatsText")
+    hudHintText   = Scene.FindEntityByName("HUD_HintText")
+    hudZoneText   = Scene.FindEntityByName("HUD_ZoneText")
     hudBannerText = Scene.FindEntityByName("HUD_BannerText")
     hudFlash      = Scene.FindEntityByName("HUD_PhaseFlash")
 
-    -- Initialize cleanly
+    -- Initialize HUD & Title state
     if hudFlash then hudFlash:SetSpriteTint(1.0, 1.0, 1.0, 0.0) end
-    if hudBannerText then hudBannerText:SetText("") end
+    if hudZoneText then hudZoneText:SetText(ZONE_NAMES[1]) end
+    if hudHintText then hudHintText:SetTextColor(0.82, 0.85, 0.88, 0.95) end
+    UpdateStatsHUD()
 
     currentPhase = "ON"
+    currentZone  = 1
+    gameState    = "TITLE"
     ApplyPhaseState(true)
+    ShowBanner("ON THE OTHER SIDE  --  PRESS SPACE OR ENTER", 1.0, 0.96, 0.88, 0.0)
 
     -- Snap camera to initial diorama offset
     if mainCam and CFG.camFollow then
@@ -483,7 +529,7 @@ function OnCreate()
         )
     end
 
-    print("[OnTheOtherSide] Milestone 2 initialized.")
+    print("[OnTheOtherSide] Milestone 3 initialized (TITLE state).")
 end
 
 function OnUpdate(dt)
@@ -493,7 +539,7 @@ function OnUpdate(dt)
     -- Always update crate void-respawn timers even while player is respawning
     UpdateCrates(dt)
 
-    -- Update screen flash fade even during respawn/win
+    -- Update screen flash fade across all states
     if flashTimer > 0.0 then
         flashTimer = math.max(0.0, flashTimer - dt)
         local t = flashTimer / math.max(0.001, CFG.flashDuration)
@@ -505,8 +551,23 @@ function OnUpdate(dt)
         hudFlash:SetSpriteTint(1.0, 1.0, 1.0, 0.0)
     end
 
-    -- Auto-clear temporary banners (like "CRUSHED" or "CHECKPOINT")
-    if bannerTimer > 0.0 and not gameWon then
+    -- TITLE state: freeze horizontal motion until Space or Enter is pressed
+    if gameState == "TITLE" then
+        local v = self:GetLinearVelocity()
+        self:SetLinearVelocity(0.0, v.y, 0.0)
+
+        if Input:IsKeyPressed(Key.Space) or Input:IsKeyPressed(Key.Enter) then
+            gameState = "PLAYING"
+            bannerTimer = 0.0
+            if hudBannerText then hudBannerText:SetText("") end
+            if hudHintText then hudHintText:SetTextColor(0.75, 0.78, 0.82, 0.55) end
+            TriggerFlash(1.0, 0.90, 0.72, 0.14, 0.22)
+        end
+        return
+    end
+
+    -- Auto-clear temporary banners during active play
+    if bannerTimer > 0.0 and gameState == "PLAYING" then
         bannerTimer = bannerTimer - dt
         if bannerTimer <= 0.0 and hudBannerText then
             hudBannerText:SetText("")
@@ -523,8 +584,8 @@ function OnUpdate(dt)
         return
     end
 
-    -- Win state: wait for Enter to restart
-    if gameWon then
+    -- WON state: wait for Enter to restart cleanly
+    if gameState == "WON" then
         if Input:IsKeyPressed(Key.Enter) then
             Game.Restart()
         end
@@ -534,9 +595,7 @@ function OnUpdate(dt)
     -- Timers & HUD
     elapsedTime = elapsedTime + dt
     if flipTimer > 0.0 then flipTimer = math.max(0.0, flipTimer - dt) end
-    if hudStatsText then
-        hudStatsText:SetText(FormatTime(elapsedTime) .. "  |  FLIPS: " .. tostring(flipCount))
-    end
+    UpdateStatsHUD()
 
     -- Manual reset
     if Input:IsKeyPressed(Key.R) then
@@ -610,9 +669,15 @@ function OnUpdate(dt)
 
     self:SetLinearVelocity(vx, vy, vz)
 
-    -- Void fall check
+    -- Zone progression cue for entering Beat 2 hallway
     local pos = self:GetTransform().position
+    if currentZone == 1 and pos.z >= 32.0 then
+        SetZone(2)
+    end
+
+    -- Void fall check
     if pos.y < CFG.killY then
+        fallCount = fallCount + 1
         BeginRespawn("FALLEN", 0.25, 0.85, 0.25, 0.25)
         return
     end
@@ -633,7 +698,7 @@ function OnUpdate(dt)
 end
 
 function OnCollisionEnter(other)
-    if awaitingRespawn or gameWon or not other then return end
+    if awaitingRespawn or gameState ~= "PLAYING" or not other then return end
     local name = other:GetName()
     local myPos = self:GetTransform().position
     local oPos = other:GetTransform().position
@@ -655,7 +720,7 @@ function OnCollisionEnter(other)
         return
     end
 
-    -- Checkpoint pads (automatically lights CheckpointLight_XX green!)
+    -- Checkpoint pads (automatically lights CheckpointLight_XX green & advances zone HUD!)
     if string.find(name, "_Checkpoint_") and not checkpointHit[name] then
         checkpointHit[name] = true
         checkpointPos = { x = oPos.x, y = topY + 1.2, z = oPos.z }
@@ -666,21 +731,30 @@ function OnCollisionEnter(other)
                 cpLight:SetLightColor(0.25, 1.0, 0.45)
                 cpLight:SetLightIntensity(5.5)
             end
+            local n = tonumber(idx)
+            if n and n >= 1 and n <= 5 then
+                SetZone(n + 1)
+            end
         end
-        ShowBanner("CHECKPOINT", 0.35, 1.0, 0.55, 1.1)
+        ShowBanner("CHECKPOINT  //  " .. (ZONE_NAMES[currentZone] or ""), 0.35, 1.0, 0.55, 1.4)
         if sfxSwitch then sfxSwitch:PlayAudio() end
         return
     end
 
     -- Goal monolith
     if name == "SHARED_Goal" then
-        gameWon = true
+        gameState = "WON"
         self:SetLinearVelocity(0.0, 0.0, 0.0)
+        UpdateStatsHUD()
         ShowBanner(
-            "ON THE OTHER SIDE  |  " .. FormatTime(elapsedTime) .. "  |  FLIPS: " .. tostring(flipCount) .. "  (ENTER: REPLAY)",
+            "ON THE OTHER SIDE  |  TIME " .. FormatTime(elapsedTime) ..
+            "  |  FLIPS " .. tostring(flipCount) ..
+            "  |  CRUSHES " .. tostring(crushCount) ..
+            "  |  FALLS " .. tostring(fallCount) ..
+            "  (ENTER: REPLAY)",
             1.0, 0.96, 0.86, 0.0
         )
-        TriggerFlash(1.0, 1.0, 1.0, 0.38, 0.38)
+        TriggerFlash(1.0, 1.0, 1.0, 0.40, 0.40)
         if sfxGoal then sfxGoal:PlayAudio() end
     end
 end
