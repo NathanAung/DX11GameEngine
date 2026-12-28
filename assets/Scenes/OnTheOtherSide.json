@@ -1,0 +1,1889 @@
+{
+    "Scene":  [
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  18,
+                                                                  -14
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0.390731,
+                                                                  0,
+                                                                  0,
+                                                                  0.920505
+                                                              ]
+                                             },
+                      "EntityID":  1001,
+                      "CameraComponent":  {
+                                              "FarClip":  250,
+                                              "FOV":  0.785398,
+                                              "InvertY":  true,
+                                              "NearClip":  0.1
+                                          },
+                      "EditorCamControlComponent":  {
+                                                        "MoveSpeed":  14,
+                                                        "Yaw":  0,
+                                                        "LookSensitivity":  0.0025,
+                                                        "SprintMultiplier":  2,
+                                                        "Mode":  0,
+                                                        "Pitch":  0.80285145591739149
+                                                    },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "EditorCamera"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  15.7,
+                                                                  -15
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0.390731,
+                                                                  0,
+                                                                  0,
+                                                                  0.920505
+                                                              ]
+                                             },
+                      "EntityID":  1002,
+                      "CameraComponent":  {
+                                              "FarClip":  250,
+                                              "FOV":  0.785398,
+                                              "InvertY":  true,
+                                              "NearClip":  0.1
+                                          },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "MainCamera"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  30,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0.421389,
+                                                                  0.247741,
+                                                                  -0.120831,
+                                                                  0.863976
+                                                              ]
+                                             },
+                      "EntityID":  1003,
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           1,
+                                                           0.8,
+                                                           0.55
+                                                       ],
+                                             "SpotAngle":  0.785398,
+                                             "Range":  100,
+                                             "Type":  0,
+                                             "Intensity":  2.4
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SunLight"
+                                        }
+                  },
+                  {
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.25,
+                                                    "albedoMapID":  17084921830092814473,
+                                                    "MeshID":  2912708784957848480,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.85,
+                                                    "MatType":  2
+                                                },
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.1,
+                                                 "Shape":  1,
+                                                 "LinearDamping":  0.25,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  1,
+                                                 "ShowWireframe":  true
+                                             },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  1.2,
+                                                                  -1.5
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1004,
+                      "LuaScriptComponent":  {
+                                                 "Scripts":  [
+                                                                 "assets/Scripts/OnTheOtherSide.lua"
+                                                             ]
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "PlayerBall"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  -0.5,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               8,
+                                                               1,
+                                                               8
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1005,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_Start"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.88,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.05,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  -4.2,
+                                                                  -0.6,
+                                                                  14.5
+                                                              ],
+                                                 "Scale":  [
+                                                               1.2,
+                                                               2.2,
+                                                               21
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1006,
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_Plinth_L"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.85,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.08,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  4.2,
+                                                                  -0.6,
+                                                                  14.5
+                                                              ],
+                                                 "Scale":  [
+                                                               1.2,
+                                                               2.2,
+                                                               21
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1007,
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_Plinth_R"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.85,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.08,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  -0.5,
+                                                                  8
+                                                              ],
+                                                 "Scale":  [
+                                                               5.2,
+                                                               1,
+                                                               6
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1008,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "ON_Block_01"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.72,
+                                                    "albedoMapID":  11780843666214400327,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.12,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  -0.5,
+                                                                  14.5
+                                                              ],
+                                                 "Scale":  [
+                                                               5.2,
+                                                               1,
+                                                               6
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1009,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  false,
+                                            "Name":  "OFF_Block_01"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.45,
+                                                    "albedoMapID":  4753913475470620405,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.55,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  -0.5,
+                                                                  21
+                                                              ],
+                                                 "Scale":  [
+                                                               5.2,
+                                                               1,
+                                                               6
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1010,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "ON_Block_02"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.72,
+                                                    "albedoMapID":  11780843666214400327,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.12,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  1.5,
+                                                                  8
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1011,
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           1,
+                                                           0.62,
+                                                           0.2
+                                                       ],
+                                             "SpotAngle":  0.785398,
+                                             "Range":  9,
+                                             "Type":  1,
+                                             "Intensity":  5.5
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  false,
+                                            "Name":  "ON_Marker_01"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  1.5,
+                                                                  14.5
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1012,
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           0.2,
+                                                           0.86,
+                                                           1
+                                                       ],
+                                             "SpotAngle":  0.785398,
+                                             "Range":  9,
+                                             "Type":  1,
+                                             "Intensity":  6
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "OFF_Marker_01"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  1.5,
+                                                                  21
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1013,
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           1,
+                                                           0.62,
+                                                           0.2
+                                                       ],
+                                             "SpotAngle":  0.785398,
+                                             "Range":  9,
+                                             "Type":  1,
+                                             "Intensity":  5.5
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  false,
+                                            "Name":  "ON_Marker_02"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  -0.5,
+                                                                  29
+                                                              ],
+                                                 "Scale":  [
+                                                               9,
+                                                               1,
+                                                               8
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1014,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_Mid"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.88,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.05,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0.05,
+                                                                  29
+                                                              ],
+                                                 "Scale":  [
+                                                               2.8,
+                                                               0.1,
+                                                               2.8
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1015,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_Checkpoint_01"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.55,
+                                                    "albedoMapID":  3860933371454330626,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.25,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  2,
+                                                                  29
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1016,
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           1,
+                                                           0.35,
+                                                           0.25
+                                                       ],
+                                             "SpotAngle":  0.785398,
+                                             "Range":  8.5,
+                                             "Type":  1,
+                                             "Intensity":  4
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "CheckpointLight_01"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  -0.5,
+                                                                  41.5
+                                                              ],
+                                                 "Scale":  [
+                                                               9,
+                                                               1,
+                                                               17
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1017,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_HallFloor"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.88,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.05,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  -4.9,
+                                                                  0.8,
+                                                                  41.5
+                                                              ],
+                                                 "Scale":  [
+                                                               0.8,
+                                                               2.8,
+                                                               17
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1018,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_SideWall_L"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.85,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.08,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  4.9,
+                                                                  0.8,
+                                                                  41.5
+                                                              ],
+                                                 "Scale":  [
+                                                               0.8,
+                                                               2.8,
+                                                               17
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1019,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_SideWall_R"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.85,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.08,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  1.5,
+                                                                  39
+                                                              ],
+                                                 "Scale":  [
+                                                               8.8,
+                                                               3,
+                                                               1.4
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1020,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "ON_Wall_01"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.65,
+                                                    "albedoMapID":  6889550583040926994,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.15,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  1.5,
+                                                                  45.8
+                                                              ],
+                                                 "Scale":  [
+                                                               8.8,
+                                                               3,
+                                                               1.4
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1021,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  false,
+                                            "Name":  "OFF_Wall_01"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.42,
+                                                    "albedoMapID":  2539670130411308414,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.55,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  1.6,
+                                                                  39
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1022,
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           1,
+                                                           0.55,
+                                                           0.18
+                                                       ],
+                                             "SpotAngle":  0.785398,
+                                             "Range":  7.5,
+                                             "Type":  1,
+                                             "Intensity":  6.5
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  false,
+                                            "Name":  "ON_Marker_03"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  1.6,
+                                                                  45.8
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1023,
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           0.18,
+                                                           0.86,
+                                                           1
+                                                       ],
+                                             "SpotAngle":  0.785398,
+                                             "Range":  7.5,
+                                             "Type":  1,
+                                             "Intensity":  6.5
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "OFF_Marker_02"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0.1,
+                                                                  57.5
+                                                              ],
+                                                 "Scale":  [
+                                                               8.4,
+                                                               1.2,
+                                                               8.6
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1024,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_GoalPad"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.85,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.08,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  1.5,
+                                                                  58.2
+                                                              ],
+                                                 "Scale":  [
+                                                               2.2,
+                                                               1.6,
+                                                               2.2
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1025,
+                      "RigidBodyComponent":  {
+                                                 "Restitution":  0.05,
+                                                 "Shape":  0,
+                                                 "LinearDamping":  0,
+                                                 "IsActive":  true,
+                                                 "ColliderScale":  [
+                                                                       1,
+                                                                       1,
+                                                                       1
+                                                                   ],
+                                                 "Friction":  0.65,
+                                                 "Radius":  0.5,
+                                                 "Mass":  1,
+                                                 "HalfExtent":  [
+                                                                    0.5,
+                                                                    0.5,
+                                                                    0.5
+                                                                ],
+                                                 "Height":  1,
+                                                 "MeshID":  0,
+                                                 "MotionType":  0,
+                                                 "ShowWireframe":  true
+                                             },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_Goal"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.3,
+                                                    "albedoMapID":  11603876456608686787,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.25,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  3.8,
+                                                                  58.2
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1026,
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           1,
+                                                           0.98,
+                                                           0.92
+                                                       ],
+                                             "SpotAngle":  0.785398,
+                                             "Range":  14,
+                                             "Type":  1,
+                                             "Intensity":  7.5
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "GoalLight"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  -8.5,
+                                                                  -5,
+                                                                  14.5
+                                                              ],
+                                                 "Scale":  [
+                                                               2,
+                                                               12,
+                                                               2
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1027,
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_VoidPillar_01"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.92,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.05,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  8.5,
+                                                                  -4,
+                                                                  29
+                                                              ],
+                                                 "Scale":  [
+                                                               2.4,
+                                                               14,
+                                                               2.4
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1028,
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_VoidPillar_02"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.92,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.05,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  -8.5,
+                                                                  -3.5,
+                                                                  44
+                                                              ],
+                                                 "Scale":  [
+                                                               2.2,
+                                                               15,
+                                                               2.2
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1029,
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_VoidPillar_03"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.92,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.05,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  8,
+                                                                  -3,
+                                                                  58
+                                                              ],
+                                                 "Scale":  [
+                                                               2.4,
+                                                               16,
+                                                               2.4
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1030,
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "SHARED_VoidPillar_04"
+                                        },
+                      "MeshRendererComponent":  {
+                                                    "Roughness":  0.92,
+                                                    "albedoMapID":  13903073062159607403,
+                                                    "MeshID":  14409080882489969412,
+                                                    "BaseColor":  [
+                                                                      1,
+                                                                      1,
+                                                                      1,
+                                                                      1
+                                                                  ],
+                                                    "normalMapID":  1267376003797549483,
+                                                    "IsActive":  true,
+                                                    "ormMapID":  7732212442251559810,
+                                                    "Metallic":  0.05,
+                                                    "MatType":  2
+                                                }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1031,
+                      "AudioComponent":  {
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "Volume":  0.65,
+                                             "AudioID":  979125853166448222,
+                                             "PlayOnCreate":  false
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "Audio_FlipSFX"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1032,
+                      "AudioComponent":  {
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "Volume":  0.45,
+                                             "AudioID":  979125853166448222,
+                                             "PlayOnCreate":  false
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "Audio_JumpSFX"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1033,
+                      "AudioComponent":  {
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "Volume":  0.7,
+                                             "AudioID":  979125853166448222,
+                                             "PlayOnCreate":  false
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "Audio_SwitchSFX"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1034,
+                      "AudioComponent":  {
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "Volume":  0.75,
+                                             "AudioID":  13027727879852469032,
+                                             "PlayOnCreate":  false
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "Audio_FailSFX"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1035,
+                      "AudioComponent":  {
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "Volume":  0.85,
+                                             "AudioID":  15537899616184861959,
+                                             "PlayOnCreate":  false
+                                         },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "Audio_GoalSFX"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1036,
+                      "SpriteRendererComponent":  {
+                                                      "Position":  [
+                                                                       0,
+                                                                       0
+                                                                   ],
+                                                      "IsActive":  true,
+                                                      "TintColor":  [
+                                                                        1,
+                                                                        1,
+                                                                        1,
+                                                                        0
+                                                                    ],
+                                                      "Rotation":  0,
+                                                      "TextureID":  5722079690729758862,
+                                                      "Pivot":  [
+                                                                    0,
+                                                                    0
+                                                                ],
+                                                      "Size":  [
+                                                                   1920,
+                                                                   1080
+                                                               ]
+                                                  },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "HUD_PhaseFlash"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1037,
+                      "TextRendererComponent":  {
+                                                    "Position":  [
+                                                                     28,
+                                                                     22
+                                                                 ],
+                                                    "IsActive":  true,
+                                                    "Text":  "SIDE: ON",
+                                                    "FontSize":  36,
+                                                    "Color":  [
+                                                                  1,
+                                                                  0.78,
+                                                                  0.36,
+                                                                  1
+                                                              ],
+                                                    "FontID":  3560540513159533037
+                                                },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "HUD_PhaseText"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1038,
+                      "TextRendererComponent":  {
+                                                    "Position":  [
+                                                                     920,
+                                                                     26
+                                                                 ],
+                                                    "IsActive":  true,
+                                                    "Text":  "00:00.0  |  FLIPS: 0",
+                                                    "FontSize":  24,
+                                                    "Color":  [
+                                                                  0.92,
+                                                                  0.94,
+                                                                  0.96,
+                                                                  1
+                                                              ],
+                                                    "FontID":  3559537758554793830
+                                                },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "HUD_StatsText"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1039,
+                      "TextRendererComponent":  {
+                                                    "Position":  [
+                                                                     28,
+                                                                     678
+                                                                 ],
+                                                    "IsActive":  true,
+                                                    "Text":  "WASD: Move   SPACE: Jump   E: Flip   R: Reset",
+                                                    "FontSize":  20,
+                                                    "Color":  [
+                                                                  0.75,
+                                                                  0.78,
+                                                                  0.82,
+                                                                  0.9
+                                                              ],
+                                                    "FontID":  3559542156601306674
+                                                },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "HUD_HintText"
+                                        }
+                  },
+                  {
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ]
+                                             },
+                      "EntityID":  1040,
+                      "TextRendererComponent":  {
+                                                    "Position":  [
+                                                                     340,
+                                                                     310
+                                                                 ],
+                                                    "IsActive":  true,
+                                                    "Text":  "",
+                                                    "FontSize":  32,
+                                                    "Color":  [
+                                                                  1,
+                                                                  0.96,
+                                                                  0.88,
+                                                                  1
+                                                              ],
+                                                    "FontID":  3560536115113020193
+                                                },
+                      "NameComponent":  {
+                                            "IsActive":  true,
+                                            "Name":  "HUD_BannerText"
+                                        }
+                  }
+              ]
+}

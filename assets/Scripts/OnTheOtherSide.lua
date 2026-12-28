@@ -1,0 +1,562 @@
+-- OnTheOtherSide.lua
+-- Milestone 1 Vertical Slice (Beats 1 & 2)
+-- Attached to: PlayerBall
+--
+-- Controls:
+--   WASD / Arrows : Roll
+--   Space         : Jump
+--   E             : Phase Flip (ON <-> OFF)
+--   R             : Reset to Checkpoint
+--   Enter         : Restart (after reaching Goal)
+
+-- ============================================================
+-- EDITABLE CONFIG & TUNING
+-- ============================================================
+local CFG = {
+    -- Movement
+    moveAccel         = 26.0,   -- horizontal acceleration (units/s^2)
+    airControlMult    = 0.55,   -- air acceleration multiplier
+    maxSpeed          = 10.5,   -- horizontal speed cap
+    extraBrake        = 2.2,    -- subtle deceleration when no key is held on ground
+
+    -- Jump
+    jumpSpeed         = 8.4,    -- upward velocity on jump
+    coyoteTime        = 0.14,   -- grace window after leaving a ledge
+    jumpBufferTime    = 0.12,   -- grace window if Space pressed right before landing
+
+    -- Phase Flip & Crush Safety (Option 2)
+    flipCooldown      = 0.14,   -- prevents accidental double-flip
+    playerRadius      = 0.50,
+    crushSkin         = 0.13,   -- forgiveness margin so grazing a floor/edge won't crush you
+    flashDuration     = 0.18,
+    crushRespawnWait  = 0.45,   -- brief pause showing red flash & "CRUSHED" banner
+
+    -- Respawn / Void
+    startPos          = { x = 0.0, y = 1.2, z = -1.5 },
+    killY             = -8.0,
+
+    -- Camera (Fixed Isometric Diorama Angle - position follow only)
+    camFollow         = true,
+    camOffset         = { x = 0.0, y = 14.5, z = -13.5 },
+    camSmooth         = 6.5,
+
+    -- Lighting Moods
+    onLightColor      = { r = 1.00, g = 0.80, b = 0.55 },
+    onLightIntensity  = 2.4,
+    offLightColor     = { r = 0.38, g = 0.72, b = 1.00 },
+    offLightIntensity = 2.0,
+
+    -- Textures swapped on flip
+    playerTexON       = "assets/Textures/OnTheOtherSide/Player_ON.png",
+    playerTexOFF      = "assets/Textures/OnTheOtherSide/Player_OFF.png",
+
+    -- Optional Bounce Pad Speed (for Milestone 2+)
+    bounceSpeed       = 13.0,
+}
+
+-- Entity lists discovered in OnCreate() (prefix-indexed so you can add more easily)
+local ON_BLOCK_NAMES = {
+    "ON_Block_01",
+    "ON_Block_02",
+    "ON_Wall_01",
+}
+
+local OFF_BLOCK_NAMES = {
+    "OFF_Block_01",
+    "OFF_Wall_01",
+}
+
+-- Marker lights reveal the *inactive* side:
+--   ON_Marker_*  turn ON when currentPhase == "OFF"
+--   OFF_Marker_* turn ON when currentPhase == "ON"
+local ON_MARKER_NAMES = {
+    "ON_Marker_01",
+    "ON_Marker_02",
+    "ON_Marker_03",
+}
+
+local OFF_MARKER_NAMES = {
+    "OFF_Marker_01",
+    "OFF_Marker_02",
+}
+
+-- ============================================================
+-- RUNTIME STATE
+-- ============================================================
+local currentPhase      = "ON"   -- "ON" or "OFF"
+local flipCount         = 0
+local elapsedTime       = 0.0
+local gameWon           = false
+
+local flipTimer         = 0.0
+local flashTimer        = 0.0
+local flashColor        = { r = 1.0, g = 0.8, b = 0.4, a = 0.0 }
+local bannerTimer       = 0.0
+
+-- Ground tracking: store entity names (NOT the raw 'other' userdata from OnCollisionEnter,
+-- because PhysicsManager.cpp passes an lvalue ScriptEntity that sol2 pushes by stack pointer).
+local groundEntities    = {}     -- name -> true
+local coyoteTimer       = 0.0
+local jumpBufferTimer   = 0.0
+
+-- Respawn state (1-frame SetActive cycle to teleport live Jolt body)
+local checkpointPos     = { x = CFG.startPos.x, y = CFG.startPos.y, z = CFG.startPos.z }
+local checkpointHit     = {}
+local respawnTimer      = 0.0
+local awaitingRespawn   = false
+
+-- Cached references
+local onBlocks          = {}     -- { entity, pos, half }
+local offBlocks         = {}     -- { entity, pos, half }
+local onMarkers         = {}
+local offMarkers        = {}
+local sunLight          = nil
+local mainCam           = nil
+local sfxFlip           = nil
+local sfxJump           = nil
+local sfxFail           = nil
+local sfxGoal           = nil
+local sfxSwitch         = nil
+local hudPhaseText      = nil
+local hudStatsText      = nil
+local hudBannerText     = nil
+local hudFlash          = nil
+
+-- ============================================================
+-- HELPERS
+-- ============================================================
+local function CacheBlockList(names)
+    local list = {}
+    for i = 1, #names do
+        local ent = Scene.FindEntityByName(names[i])
+        if ent then
+            local tf = ent:GetTransform()
+            local p = tf.position
+            local s = tf.scale
+            list[#list + 1] = {
+                name = names[i],
+                entity = ent,
+                pos = { x = p.x, y = p.y, z = p.z },
+                half = { x = s.x * 0.5, y = s.y * 0.5, z = s.z * 0.5 },
+            }
+        else
+            print("[OnTheOtherSide] Warning: missing entity " .. names[i])
+        end
+    end
+    return list
+end
+
+local function CacheEntityList(names)
+    local list = {}
+    for i = 1, #names do
+        local ent = Scene.FindEntityByName(names[i])
+        if ent then
+            list[#list + 1] = ent
+        else
+            print("[OnTheOtherSide] Warning: missing entity " .. names[i])
+        end
+    end
+    return list
+end
+
+local function SphereIntersectsAABB(p, r, bPos, bHalf)
+    local cx = math.max(bPos.x - bHalf.x, math.min(p.x, bPos.x + bHalf.x))
+    local cy = math.max(bPos.y - bHalf.y, math.min(p.y, bPos.y + bHalf.y))
+    local cz = math.max(bPos.z - bHalf.z, math.min(p.z, bPos.z + bHalf.z))
+    local dx = p.x - cx
+    local dy = p.y - cy
+    local dz = p.z - cz
+    return (dx * dx + dy * dy + dz * dz) < (r * r)
+end
+
+local function CheckCrush(targetList)
+    local p = self:GetTransform().position
+    local r = math.max(0.05, CFG.playerRadius - CFG.crushSkin)
+    for i = 1, #targetList do
+        local b = targetList[i]
+        if SphereIntersectsAABB(p, r, b.pos, b.half) then
+            return true, b.name
+        end
+    end
+    return false, nil
+end
+
+local function PruneGroundContacts()
+    local count = 0
+    for name, _ in pairs(groundEntities) do
+        local ent = Scene.FindEntityByName(name)
+        if ent and ent:IsActive() then
+            count = count + 1
+        else
+            groundEntities[name] = nil
+        end
+    end
+    return count > 0
+end
+
+local function TriggerFlash(r, g, b, a, duration)
+    flashColor.r = r
+    flashColor.g = g
+    flashColor.b = b
+    flashColor.a = a
+    flashTimer = duration or CFG.flashDuration
+end
+
+local function ShowBanner(text, r, g, b, duration)
+    if not hudBannerText then return end
+    hudBannerText:SetText(text)
+    hudBannerText:SetTextColor(r, g, b, 1.0)
+    bannerTimer = duration or 0.0
+end
+
+local function FormatTime(t)
+    local mins = math.floor(t / 60)
+    local secs = t - mins * 60
+    return string.format("%02d:%04.1f", mins, secs)
+end
+
+local function ApplyPhaseState(silent)
+    local isOn = (currentPhase == "ON")
+
+    -- Toggle phase geometry & obstructing walls
+    for i = 1, #onBlocks do
+        onBlocks[i].entity:SetActive(isOn)
+    end
+    for i = 1, #offBlocks do
+        offBlocks[i].entity:SetActive(not isOn)
+    end
+
+    -- Toggle ghost marker lights (reveal the *opposite* inactive side)
+    for i = 1, #onMarkers do
+        onMarkers[i]:SetActive(not isOn)
+    end
+    for i = 1, #offMarkers do
+        offMarkers[i]:SetActive(isOn)
+    end
+
+    -- Keep one directional SunLight active; mutate mood color & intensity
+    if sunLight then
+        if isOn then
+            sunLight:SetLightColor(CFG.onLightColor.r, CFG.onLightColor.g, CFG.onLightColor.b)
+            sunLight:SetLightIntensity(CFG.onLightIntensity)
+        else
+            sunLight:SetLightColor(CFG.offLightColor.r, CFG.offLightColor.g, CFG.offLightColor.b)
+            sunLight:SetLightIntensity(CFG.offLightIntensity)
+        end
+    end
+
+    -- Swap player core albedo texture
+    if isOn then
+        self:SetAlbedo(CFG.playerTexON)
+    else
+        self:SetAlbedo(CFG.playerTexOFF)
+    end
+
+    -- HUD phase label
+    if hudPhaseText then
+        hudPhaseText:SetText(isOn and "SIDE: ON" or "SIDE: OFF")
+        if isOn then
+            hudPhaseText:SetTextColor(1.00, 0.78, 0.36, 1.0)
+        else
+            hudPhaseText:SetTextColor(0.36, 0.85, 1.00, 1.0)
+        end
+    end
+
+    -- Prune disappeared floor contacts so player cannot jump off vanished slabs
+    PruneGroundContacts()
+
+    if not silent then
+        if isOn then
+            TriggerFlash(1.0, 0.78, 0.40, 0.24, CFG.flashDuration)
+        else
+            TriggerFlash(0.30, 0.82, 1.0, 0.24, CFG.flashDuration)
+        end
+        if sfxFlip then sfxFlip:PlayAudio() end
+    end
+end
+
+local function BeginRespawn(bannerMsg, delaySec, r, g, b)
+    if awaitingRespawn then return end
+    awaitingRespawn = true
+    respawnTimer = delaySec or 0.05
+    groundEntities = {}
+    coyoteTimer = 0.0
+    jumpBufferTimer = 0.0
+
+    -- Disable entity so PhysicsSystem destroys old Jolt body on next frame,
+    -- and move TransformComponent to checkpoint so new body spawns cleanly there.
+    self:SetActive(false)
+    self:GetTransform():SetPosition(checkpointPos.x, checkpointPos.y, checkpointPos.z)
+
+    if bannerMsg then
+        ShowBanner(bannerMsg, r or 1.0, g or 0.32, b or 0.28, 0.85)
+    end
+    TriggerFlash(r or 0.90, g or 0.14, b or 0.14, 0.40, 0.32)
+    if sfxFail then sfxFail:PlayAudio() end
+end
+
+local function TryFlipPhase()
+    if flipTimer > 0.0 or awaitingRespawn or gameWon then return end
+    flipTimer = CFG.flipCooldown
+
+    local targetPhase = (currentPhase == "ON") and "OFF" or "ON"
+    local targetBlocks = (targetPhase == "ON") and onBlocks or offBlocks
+
+    -- Option 2 Crush Safety: test overlap BEFORE enabling target phase geometry
+    local crushed, hitName = CheckCrush(targetBlocks)
+    if crushed then
+        print("[OnTheOtherSide] CRUSHED by " .. tostring(hitName) .. " on flip to " .. targetPhase)
+        BeginRespawn("CRUSHED", CFG.crushRespawnWait, 1.0, 0.28, 0.24)
+        return
+    end
+
+    currentPhase = targetPhase
+    flipCount = flipCount + 1
+    ApplyPhaseState(false)
+end
+
+-- ============================================================
+-- LIFECYCLE CALLBACKS
+-- ============================================================
+function OnCreate()
+    onBlocks      = CacheBlockList(ON_BLOCK_NAMES)
+    offBlocks     = CacheBlockList(OFF_BLOCK_NAMES)
+    onMarkers     = CacheEntityList(ON_MARKER_NAMES)
+    offMarkers    = CacheEntityList(OFF_MARKER_NAMES)
+
+    sunLight      = Scene.FindEntityByName("SunLight")
+    mainCam       = Scene.FindEntityByName("MainCamera")
+
+    sfxFlip       = Scene.FindEntityByName("Audio_FlipSFX")
+    sfxJump       = Scene.FindEntityByName("Audio_JumpSFX")
+    sfxFail       = Scene.FindEntityByName("Audio_FailSFX")
+    sfxGoal       = Scene.FindEntityByName("Audio_GoalSFX")
+    sfxSwitch     = Scene.FindEntityByName("Audio_SwitchSFX")
+
+    hudPhaseText  = Scene.FindEntityByName("HUD_PhaseText")
+    hudStatsText  = Scene.FindEntityByName("HUD_StatsText")
+    hudBannerText = Scene.FindEntityByName("HUD_BannerText")
+    hudFlash      = Scene.FindEntityByName("HUD_PhaseFlash")
+
+    -- Initialize cleanly
+    if hudFlash then hudFlash:SetSpriteTint(1.0, 1.0, 1.0, 0.0) end
+    if hudBannerText then hudBannerText:SetText("") end
+
+    currentPhase = "ON"
+    ApplyPhaseState(true)
+
+    -- Snap camera to initial diorama offset
+    if mainCam and CFG.camFollow then
+        local p = self:GetTransform().position
+        mainCam:GetTransform():SetPosition(
+            p.x + CFG.camOffset.x,
+            p.y + CFG.camOffset.y,
+            p.z + CFG.camOffset.z
+        )
+    end
+
+    print("[OnTheOtherSide] Milestone 1 initialized.")
+end
+
+function OnUpdate(dt)
+    -- Clamp huge dt spikes
+    if dt > 0.05 then dt = 0.05 end
+
+    -- Update screen flash fade even during respawn/win
+    if flashTimer > 0.0 then
+        flashTimer = math.max(0.0, flashTimer - dt)
+        local t = flashTimer / math.max(0.001, CFG.flashDuration)
+        local alpha = math.min(flashColor.a, flashColor.a * t)
+        if hudFlash then
+            hudFlash:SetSpriteTint(flashColor.r, flashColor.g, flashColor.b, alpha)
+        end
+    elseif hudFlash then
+        hudFlash:SetSpriteTint(1.0, 1.0, 1.0, 0.0)
+    end
+
+    -- Auto-clear temporary banners (like "CRUSHED" or "CHECKPOINT")
+    if bannerTimer > 0.0 and not gameWon then
+        bannerTimer = bannerTimer - dt
+        if bannerTimer <= 0.0 and hudBannerText then
+            hudBannerText:SetText("")
+        end
+    end
+
+    -- Handle pending 1-frame SetActive teleport respawn
+    if awaitingRespawn then
+        respawnTimer = respawnTimer - dt
+        if respawnTimer <= 0.0 then
+            self:SetActive(true)
+            awaitingRespawn = false
+        end
+        return
+    end
+
+    -- Win state: wait for Enter to restart
+    if gameWon then
+        if Input:IsKeyPressed(Key.Enter) then
+            Game.Restart()
+        end
+        return
+    end
+
+    -- Timers & HUD
+    elapsedTime = elapsedTime + dt
+    if flipTimer > 0.0 then flipTimer = math.max(0.0, flipTimer - dt) end
+    if hudStatsText then
+        hudStatsText:SetText(FormatTime(elapsedTime) .. "  |  FLIPS: " .. tostring(flipCount))
+    end
+
+    -- Manual reset
+    if Input:IsKeyPressed(Key.R) then
+        BeginRespawn("RESET", 0.12, 0.90, 0.90, 0.95)
+        return
+    end
+
+    -- Phase flip (E)
+    if Input:IsKeyPressed(Key.E) then
+        TryFlipPhase()
+        if awaitingRespawn then return end
+    end
+
+    -- Ground / coyote / jump buffer
+    local grounded = PruneGroundContacts()
+    if grounded then
+        coyoteTimer = CFG.coyoteTime
+    else
+        coyoteTimer = math.max(0.0, coyoteTimer - dt)
+    end
+
+    if Input:IsKeyPressed(Key.Space) then
+        jumpBufferTimer = CFG.jumpBufferTime
+    else
+        jumpBufferTimer = math.max(0.0, jumpBufferTimer - dt)
+    end
+
+    -- Movement input (aligned with yaw = 0 fixed isometric camera)
+    local ix, iz = 0.0, 0.0
+    if Input:IsKeyDown(Key.W) or Input:IsKeyDown(Key.Up)    then iz = iz + 1.0 end
+    if Input:IsKeyDown(Key.S) or Input:IsKeyDown(Key.Down)  then iz = iz - 1.0 end
+    if Input:IsKeyDown(Key.A) or Input:IsKeyDown(Key.Left)  then ix = ix - 1.0 end
+    if Input:IsKeyDown(Key.D) or Input:IsKeyDown(Key.Right) then ix = ix + 1.0 end
+
+    if ix ~= 0.0 or iz ~= 0.0 then
+        local len = math.sqrt(ix * ix + iz * iz)
+        ix = ix / len
+        iz = iz / len
+    end
+
+    local vel = self:GetLinearVelocity()
+    local vx, vy, vz = vel.x, vel.y, vel.z
+    local accel = grounded and CFG.moveAccel or (CFG.moveAccel * CFG.airControlMult)
+
+    if ix ~= 0.0 or iz ~= 0.0 then
+        vx = vx + ix * accel * dt
+        vz = vz + iz * accel * dt
+    elseif grounded then
+        -- Crisp damping when releasing keys on a slab
+        local damp = math.max(0.0, 1.0 - CFG.extraBrake * dt)
+        vx = vx * damp
+        vz = vz * damp
+    end
+
+    -- Clamp horizontal speed
+    local hSpeed = math.sqrt(vx * vx + vz * vz)
+    if hSpeed > CFG.maxSpeed then
+        local s = CFG.maxSpeed / hSpeed
+        vx = vx * s
+        vz = vz * s
+    end
+
+    -- Execute jump when buffered & grounded (or inside coyote window)
+    if jumpBufferTimer > 0.0 and coyoteTimer > 0.0 then
+        vy = CFG.jumpSpeed
+        jumpBufferTimer = 0.0
+        coyoteTimer = 0.0
+        groundEntities = {}
+        if sfxJump then sfxJump:PlayAudio() end
+    end
+
+    self:SetLinearVelocity(vx, vy, vz)
+
+    -- Void fall check
+    local pos = self:GetTransform().position
+    if pos.y < CFG.killY then
+        BeginRespawn("FALLEN", 0.25, 0.85, 0.25, 0.25)
+        return
+    end
+
+    -- Smooth position-only fixed isometric diorama camera follow
+    if mainCam and CFG.camFollow then
+        local cPos = mainCam:GetTransform().position
+        local tx = pos.x + CFG.camOffset.x
+        local ty = pos.y + CFG.camOffset.y
+        local tz = pos.z + CFG.camOffset.z
+        local k = math.min(1.0, CFG.camSmooth * dt)
+        mainCam:GetTransform():SetPosition(
+            cPos.x + (tx - cPos.x) * k,
+            cPos.y + (ty - cPos.y) * k,
+            cPos.z + (tz - cPos.z) * k
+        )
+    end
+end
+
+function OnCollisionEnter(other)
+    if awaitingRespawn or gameWon or not other then return end
+    local name = other:GetName()
+    local myPos = self:GetTransform().position
+    local oPos = other:GetTransform().position
+    local oScale = other:GetTransform().scale
+
+    -- Track ground contacts when touching the top surface of an entity
+    local topY = oPos.y + (oScale.y * 0.5)
+    if myPos.y >= topY - 0.15 then
+        groundEntities[name] = true
+    end
+
+    -- Bounce pads (ready for Milestone 2)
+    if string.find(name, "_Bounce_") then
+        local v = self:GetLinearVelocity()
+        self:SetLinearVelocity(v.x, CFG.bounceSpeed, v.z)
+        groundEntities[name] = nil
+        if sfxJump then sfxJump:PlayAudio() end
+        return
+    end
+
+    -- Checkpoint pads
+    if string.find(name, "_Checkpoint_") and not checkpointHit[name] then
+        checkpointHit[name] = true
+        checkpointPos = { x = oPos.x, y = topY + 1.2, z = oPos.z }
+        local cpLight = Scene.FindEntityByName("CheckpointLight_01")
+        if cpLight then
+            cpLight:SetLightColor(0.25, 1.0, 0.45)
+            cpLight:SetLightIntensity(5.5)
+        end
+        ShowBanner("CHECKPOINT", 0.35, 1.0, 0.55, 1.1)
+        if sfxSwitch then sfxSwitch:PlayAudio() end
+        return
+    end
+
+    -- Goal monolith
+    if name == "SHARED_Goal" or name == "SHARED_GoalPad" then
+        if name == "SHARED_Goal" then
+            gameWon = true
+            self:SetLinearVelocity(0.0, 0.0, 0.0)
+            ShowBanner(
+                "SLICE COMPLETE  |  " .. FormatTime(elapsedTime) .. "  |  FLIPS: " .. tostring(flipCount) .. "  (ENTER: REPLAY)",
+                1.0, 0.96, 0.86, 0.0
+            )
+            TriggerFlash(1.0, 1.0, 1.0, 0.35, 0.35)
+            if sfxGoal then sfxGoal:PlayAudio() end
+        end
+    end
+end
+
+function OnCollisionExit(other)
+    if not other then return end
+    groundEntities[other:GetName()] = nil
+end
+
+function OnDestroy()
+    print("[OnTheOtherSide] Script stopped.")
+end
