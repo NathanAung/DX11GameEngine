@@ -33,9 +33,9 @@ local SWITCH_MAP = {
     },
 }
 
--- Color presets
-local COLOR_OFF = { r = 1.00, g = 0.25, b = 0.20, intensity = 5.0 }
-local COLOR_ON  = { r = 0.22, g = 1.00, b = 0.45, intensity = 6.0 }
+-- Color presets (high intensity tuned for downward Spot light attenuation)
+local COLOR_OFF = { r = 1.00, g = 0.25, b = 0.20, intensity = 32.0 }
+local COLOR_ON  = { r = 0.22, g = 1.00, b = 0.45, intensity = 40.0 }
 
 -- Runtime state
 local cfg           = nil
@@ -72,13 +72,24 @@ local function ApplyVisualState(active, playSound)
     end
 end
 
+-- List of entities that can hold down a "hold" switch.
+-- Checking their physical position directly in OnUpdate avoids a Jolt bug
+-- where resting dynamic bodies going to sleep trigger OnCollisionExit!
+local HOLD_ACTIVATORS = {
+    "PlayerBall",
+    "SHARED_Crate_01",
+}
+
 local function CountValidOccupants()
+    -- Check all known hold activators + any extra colliding names
+    local checked = {}
     local count = 0
-    for name, _ in pairs(occupants) do
+
+    local function checkName(name)
+        if checked[name] then return end
+        checked[name] = true
         local ent = Scene.FindEntityByName(name)
         if ent and ent:IsActive() then
-            -- Also verify the activator is still resting near/over the plate
-            -- (guards against missed OnCollisionExit when bodies are removed on respawn/flip).
             local p = ent:GetTransform().position
             local dx = math.abs(p.x - myPos.x)
             local dz = math.abs(p.z - myPos.z)
@@ -92,6 +103,13 @@ local function CountValidOccupants()
         else
             occupants[name] = nil
         end
+    end
+
+    for i = 1, #HOLD_ACTIVATORS do
+        checkName(HOLD_ACTIVATORS[i])
+    end
+    for name, _ in pairs(occupants) do
+        checkName(name)
     end
     return count
 end
@@ -163,9 +181,10 @@ function OnCollisionEnter(other)
 end
 
 function OnCollisionExit(other)
-    if not cfg or not other or cfg.mode ~= "hold" then return end
-    local name = other:GetName()
-    occupants[name] = nil
+    -- Intentionally do NOT clear hold-switch occupants here:
+    -- Jolt fires OnContactRemoved when a resting crate goes to sleep,
+    -- which would falsely close the door. OnUpdate() handles exit via
+    -- exact distance/height checks instead.
 end
 
 function OnDestroy()

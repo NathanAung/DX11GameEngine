@@ -43,11 +43,19 @@ local CFG = {
     camOffset         = { x = 0.0, y = 14.5, z = -13.5 },
     camSmooth         = 6.5,
 
-    -- Lighting Moods
-    onLightColor      = { r = 1.00, g = 0.80, b = 0.55 },
-    onLightIntensity  = 2.4,
-    offLightColor     = { r = 0.38, g = 0.72, b = 1.00 },
-    offLightIntensity = 2.0,
+    -- Lighting Moods (SunLight slightly lowered so Spot lights pop starkly)
+    onLightColor           = { r = 1.00, g = 0.80, b = 0.55 },
+    onLightIntensity       = 1.35,
+    offLightColor          = { r = 0.38, g = 0.72, b = 1.00 },
+    offLightIntensity      = 1.10,
+
+    -- Player & Crate tracking downward Spot lights
+    playerSpotHeight       = 8.0,
+    crateSpotHeight        = 7.5,
+    onPlayerSpotColor      = { r = 1.00, g = 0.80, b = 0.48 },
+    onPlayerSpotIntensity  = 52.0,
+    offPlayerSpotColor     = { r = 0.35, g = 0.84, b = 1.00 },
+    offPlayerSpotIntensity = 48.0,
 
     -- Textures swapped on flip
     playerTexON       = "assets/Textures/OnTheOtherSide/Player_ON.png",
@@ -169,6 +177,8 @@ local offExtras         = {}
 local onMarkers         = {}
 local offMarkers        = {}
 local sunLight          = nil
+local playerSpotLight   = nil
+local crateSpotLight    = nil
 local mainCam           = nil
 local sfxFlipON         = nil
 local sfxFlipOFF        = nil
@@ -310,6 +320,7 @@ local function BeginCrateRespawn(crate, delaySec, reason)
     crate.respawnTimer = delaySec or 0.05
     crate.entity:SetActive(false)
     crate.entity:GetTransform():SetPosition(crate.spawn.x, crate.spawn.y, crate.spawn.z)
+    if crateSpotLight then crateSpotLight:SetActive(false) end
     if gameState == "PLAYING" and reason then
         ShowBanner(reason, 1.0, 0.80, 0.35, 1.0)
     end
@@ -340,9 +351,20 @@ local function UpdateCrates(dt)
             if c.respawnTimer <= 0.0 then
                 c.entity:SetActive(true)
                 c.awaitingRespawn = false
+                if crateSpotLight then
+                    crateSpotLight:GetTransform():SetPosition(
+                        c.spawn.x,
+                        c.spawn.y + CFG.crateSpotHeight,
+                        c.spawn.z
+                    )
+                    crateSpotLight:SetActive(true)
+                end
             end
         else
             local cp = c.entity:GetTransform().position
+            if crateSpotLight then
+                crateSpotLight:GetTransform():SetPosition(cp.x, cp.y + CFG.crateSpotHeight, cp.z)
+            end
             if cp.y < CFG.crateKillY then
                 print("[OnTheOtherSide] Crate " .. c.name .. " fell below crateKillY -> respawning")
                 BeginCrateRespawn(c, 0.2, "CRATE RESET")
@@ -417,6 +439,17 @@ local function ApplyPhaseState(silent)
         end
     end
 
+    -- Tint player-tracking overhead Spot light to match active phase
+    if playerSpotLight then
+        if isOn then
+            playerSpotLight:SetLightColor(CFG.onPlayerSpotColor.r, CFG.onPlayerSpotColor.g, CFG.onPlayerSpotColor.b)
+            playerSpotLight:SetLightIntensity(CFG.onPlayerSpotIntensity)
+        else
+            playerSpotLight:SetLightColor(CFG.offPlayerSpotColor.r, CFG.offPlayerSpotColor.g, CFG.offPlayerSpotColor.b)
+            playerSpotLight:SetLightIntensity(CFG.offPlayerSpotIntensity)
+        end
+    end
+
     -- Swap player core albedo texture
     if isOn then
         self:SetAlbedo(CFG.playerTexON)
@@ -485,6 +518,7 @@ local function BeginRespawn(bannerMsg, delaySec, r, g, b)
     -- and move TransformComponent to checkpoint so new body spawns cleanly there.
     self:SetActive(false)
     self:GetTransform():SetPosition(checkpointPos.x, checkpointPos.y, checkpointPos.z)
+    if playerSpotLight then playerSpotLight:SetActive(false) end
 
     if bannerMsg then
         ShowBanner(bannerMsg, r or 1.0, g or 0.32, b or 0.28, 0.85)
@@ -535,8 +569,10 @@ function OnCreate()
     offMarkers    = CacheEntityList(OFF_MARKER_NAMES)
     crates        = CacheCrates(CRATE_NAMES)
 
-    sunLight      = Scene.FindEntityByName("SunLight")
-    mainCam       = Scene.FindEntityByName("MainCamera")
+    sunLight        = Scene.FindEntityByName("SunLight")
+    playerSpotLight = Scene.FindEntityByName("PlayerSpotLight")
+    crateSpotLight  = Scene.FindEntityByName("CrateSpotLight")
+    mainCam         = Scene.FindEntityByName("MainCamera")
 
     sfxFlipON     = Scene.FindEntityByName("Audio_FlipON")
     sfxFlipOFF    = Scene.FindEntityByName("Audio_FlipOFF")
@@ -577,14 +613,18 @@ function OnCreate()
     ApplyPhaseState(true)
     ShowBanner("ON THE OTHER SIDE  --  PRESS SPACE OR ENTER", 1.0, 0.96, 0.88, 0.0)
 
-    -- Snap camera to initial diorama offset
+    -- Snap camera & player Spot light to initial diorama position
+    local startP = self:GetTransform().position
     if mainCam and CFG.camFollow then
-        local p = self:GetTransform().position
         mainCam:GetTransform():SetPosition(
-            p.x + CFG.camOffset.x,
-            p.y + CFG.camOffset.y,
-            p.z + CFG.camOffset.z
+            startP.x + CFG.camOffset.x,
+            startP.y + CFG.camOffset.y,
+            startP.z + CFG.camOffset.z
         )
+    end
+    if playerSpotLight then
+        playerSpotLight:SetActive(true)
+        playerSpotLight:GetTransform():SetPosition(startP.x, startP.y + CFG.playerSpotHeight, startP.z)
     end
 
     print("[OnTheOtherSide] Milestone 3 initialized (TITLE state).")
@@ -641,6 +681,14 @@ function OnUpdate(dt)
         if respawnTimer <= 0.0 then
             self:SetActive(true)
             awaitingRespawn = false
+            if playerSpotLight then
+                playerSpotLight:GetTransform():SetPosition(
+                    checkpointPos.x,
+                    checkpointPos.y + CFG.playerSpotHeight,
+                    checkpointPos.z
+                )
+                playerSpotLight:SetActive(true)
+            end
         end
         return
     end
@@ -758,6 +806,11 @@ function OnUpdate(dt)
             cPos.z + (tz - cPos.z) * k
         )
     end
+
+    -- Keep overhead player Spot light locked directly above the ball
+    if playerSpotLight then
+        playerSpotLight:GetTransform():SetPosition(pos.x, pos.y + CFG.playerSpotHeight, pos.z)
+    end
 end
 
 function OnCollisionEnter(other)
@@ -792,7 +845,7 @@ function OnCollisionEnter(other)
             local cpLight = Scene.FindEntityByName("CheckpointLight_" .. idx)
             if cpLight then
                 cpLight:SetLightColor(0.25, 1.0, 0.45)
-                cpLight:SetLightIntensity(5.5)
+                cpLight:SetLightIntensity(38.0)
             end
             local n = tonumber(idx)
             if n and n >= 1 and n <= 5 then

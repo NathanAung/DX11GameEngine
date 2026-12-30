@@ -101,7 +101,7 @@
                                                            0.800000011920929,
                                                            0.550000011920929
                                                        ],
-                                             "Intensity":  2.4000000953674316,
+                                             "Intensity":  1.35,
                                              "Type":  0,
                                              "Range":  100.0,
                                              "SpotAngle":  0.785398006439209
@@ -761,15 +761,15 @@
                                         },
                       "TransformComponent":  {
                                                  "Position":  [
-                                                                  0.0,
-                                                                  2.0,
-                                                                  29.0
+                                                                  0,
+                                                                  4.5500000007450581,
+                                                                  29
                                                               ],
                                                  "Rotation":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0,
-                                                                  1.0
+                                                                  0.707107,
+                                                                  0,
+                                                                  0,
+                                                                  0.707107
                                                               ],
                                                  "Scale":  [
                                                                1.0,
@@ -784,10 +784,10 @@
                                                            0.3499999940395355,
                                                            0.25
                                                        ],
-                                             "Intensity":  4.0,
-                                             "Type":  1,
-                                             "Range":  8.5,
-                                             "SpotAngle":  0.785398006439209
+                                             "Intensity":  30,
+                                             "Type":  2,
+                                             "Range":  12,
+                                             "SpotAngle":  0.44
                                          }
                   },
                   {
@@ -1820,14 +1820,14 @@
                       "TransformComponent":  {
                                                  "Position":  [
                                                                   0,
-                                                                  2.5999999999999996,
+                                                                  5.25,
                                                                   57.5
                                                               ],
                                                  "Rotation":  [
+                                                                  0.707107,
                                                                   0,
                                                                   0,
-                                                                  0,
-                                                                  1
+                                                                  0.707107
                                                               ],
                                                  "Scale":  [
                                                                1,
@@ -1842,10 +1842,10 @@
                                                            0.35,
                                                            0.25
                                                        ],
-                                             "Intensity":  4.2,
-                                             "Type":  1,
-                                             "Range":  8.5,
-                                             "SpotAngle":  0.785398
+                                             "Intensity":  30,
+                                             "Type":  2,
+                                             "Range":  12,
+                                             "SpotAngle":  0.44
                                          }
                   },
                   {
@@ -2539,14 +2539,14 @@
                       "TransformComponent":  {
                                                  "Position":  [
                                                                   0,
-                                                                  9.4,
+                                                                  12.05,
                                                                   103
                                                               ],
                                                  "Rotation":  [
+                                                                  0.707107,
                                                                   0,
                                                                   0,
-                                                                  0,
-                                                                  1
+                                                                  0.707107
                                                               ],
                                                  "Scale":  [
                                                                1,
@@ -2561,10 +2561,10 @@
                                                            0.35,
                                                            0.25
                                                        ],
-                                             "Intensity":  4.2,
-                                             "Type":  1,
-                                             "Range":  8.5,
-                                             "SpotAngle":  0.785398
+                                             "Intensity":  30,
+                                             "Type":  2,
+                                             "Range":  12,
+                                             "SpotAngle":  0.44
                                          }
                   },
                   {
@@ -3249,14 +3249,14 @@
                       "TransformComponent":  {
                                                  "Position":  [
                                                                   37,
-                                                                  9.5,
+                                                                  12.05,
                                                                   115
                                                               ],
                                                  "Rotation":  [
+                                                                  0.707107,
                                                                   0,
                                                                   0,
-                                                                  0,
-                                                                  1
+                                                                  0.707107
                                                               ],
                                                  "Scale":  [
                                                                1,
@@ -3271,10 +3271,10 @@
                                                            0.25,
                                                            0.2
                                                        ],
-                                             "Intensity":  5,
-                                             "Type":  1,
-                                             "Range":  9,
-                                             "SpotAngle":  0.785398
+                                             "Intensity":  32,
+                                             "Type":  2,
+                                             "Range":  12,
+                                             "SpotAngle":  0.44
                                          }
                   },
                   {
@@ -3414,14 +3414,14 @@
                       "TransformComponent":  {
                                                  "Position":  [
                                                                   0,
-                                                                  9.4,
+                                                                  12.05,
                                                                   130
                                                               ],
                                                  "Rotation":  [
+                                                                  0.707107,
                                                                   0,
                                                                   0,
-                                                                  0,
-                                                                  1
+                                                                  0.707107
                                                               ],
                                                  "Scale":  [
                                                                1,
@@ -3436,10 +3436,10 @@
                                                            0.35,
                                                            0.25
                                                        ],
-                                             "Intensity":  4.2,
-                                             "Type":  1,
-                                             "Range":  8.5,
-                                             "SpotAngle":  0.785398
+                                             "Intensity":  30,
+                                             "Type":  2,
+                                             "Range":  12,
+                                             "SpotAngle":  0.44
                                          }
                   },
                   {
@@ -3932,14 +3932,14 @@
                       "TransformComponent":  {
                                                  "Position":  [
                                                                   4.5,
-                                                                  9.6,
+                                                                  12,
                                                                   154.5
                                                               ],
                                                  "Rotation":  [
+                                                                  0.707107,
                                                                   0,
                                                                   0,
-                                                                  0,
-                                                                  1
+                                                                  0.707107
                                                               ],
                                                  "Scale":  [
                                                                1,
@@ -3954,10 +3954,10 @@
                                                            0.25,
                                                            0.2
                                                        ],
-                                             "Intensity":  5,
-                                             "Type":  1,
-                                             "Range":  9,
-                                             "SpotAngle":  0.785398
+                                             "Intensity":  32,
+                                             "Type":  2,
+                                             "Range":  12,
+                                             "SpotAngle":  0.44
                                          }
                   },
                   {
@@ -4289,14 +4289,14 @@
                       "TransformComponent":  {
                                                  "Position":  [
                                                                   0,
-                                                                  9.4,
+                                                                  12.05,
                                                                   166
                                                               ],
                                                  "Rotation":  [
+                                                                  0.707107,
                                                                   0,
                                                                   0,
-                                                                  0,
-                                                                  1
+                                                                  0.707107
                                                               ],
                                                  "Scale":  [
                                                                1,
@@ -4311,10 +4311,10 @@
                                                            0.35,
                                                            0.25
                                                        ],
-                                             "Intensity":  4.2,
-                                             "Type":  1,
-                                             "Range":  8.5,
-                                             "SpotAngle":  0.785398
+                                             "Intensity":  30,
+                                             "Type":  2,
+                                             "Range":  12,
+                                             "SpotAngle":  0.44
                                          }
                   },
                   {
@@ -4949,14 +4949,14 @@
                       "TransformComponent":  {
                                                  "Position":  [
                                                                   -3.8,
-                                                                  13,
+                                                                  15.55,
                                                                   213
                                                               ],
                                                  "Rotation":  [
+                                                                  0.707107,
                                                                   0,
                                                                   0,
-                                                                  0,
-                                                                  1
+                                                                  0.707107
                                                               ],
                                                  "Scale":  [
                                                                1,
@@ -4971,10 +4971,10 @@
                                                            0.25,
                                                            0.2
                                                        ],
-                                             "Intensity":  5,
-                                             "Type":  1,
-                                             "Range":  9,
-                                             "SpotAngle":  0.785398
+                                             "Intensity":  32,
+                                             "Type":  2,
+                                             "Range":  12,
+                                             "SpotAngle":  0.44
                                          }
                   },
                   {
@@ -5242,14 +5242,14 @@
                       "TransformComponent":  {
                                                  "Position":  [
                                                                   0,
-                                                                  16,
+                                                                  20.1,
                                                                   228
                                                               ],
                                                  "Rotation":  [
+                                                                  0.707107,
                                                                   0,
                                                                   0,
-                                                                  0,
-                                                                  1
+                                                                  0.707107
                                                               ],
                                                  "Scale":  [
                                                                1,
@@ -5264,10 +5264,10 @@
                                                            0.98,
                                                            0.92
                                                        ],
-                                             "Intensity":  9,
-                                             "Type":  1,
-                                             "Range":  18,
-                                             "SpotAngle":  0.785398
+                                             "Intensity":  95,
+                                             "Type":  2,
+                                             "Range":  20,
+                                             "SpotAngle":  0.42
                                          }
                   },
                   {
@@ -6081,6 +6081,117 @@
                                              "Loop":  true,
                                              "PlayOnCreate":  true,
                                              "Volume":  4.0
+                                         }
+                  },
+                  {
+                      "EntityID":  1135,
+                      "NameComponent":  {
+                                            "Name":  "GoalBeaconLight",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  12.6,
+                                                                  228
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           1,
+                                                           0.99,
+                                                           0.95
+                                                       ],
+                                             "Intensity":  25,
+                                             "Type":  1,
+                                             "Range":  24,
+                                             "SpotAngle":  0.785398
+                                         }
+                  },
+                  {
+                      "EntityID":  1136,
+                      "NameComponent":  {
+                                            "Name":  "PlayerSpotLight",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  9.2000000476837158,
+                                                                  -25
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0.707107,
+                                                                  0,
+                                                                  0,
+                                                                  0.707107
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           1,
+                                                           0.8,
+                                                           0.48
+                                                       ],
+                                             "Intensity":  52,
+                                             "Type":  2,
+                                             "Range":  16,
+                                             "SpotAngle":  0.38
+                                         }
+                  },
+                  {
+                      "EntityID":  1137,
+                      "NameComponent":  {
+                                            "Name":  "CrateSpotLight",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  -4.5,
+                                                                  16.1,
+                                                                  141.5
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0.707107,
+                                                                  0,
+                                                                  0,
+                                                                  0.707107
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "LightComponent":  {
+                                             "IsActive":  true,
+                                             "Color":  [
+                                                           0.95,
+                                                           0.96,
+                                                           1
+                                                       ],
+                                             "Intensity":  55,
+                                             "Type":  2,
+                                             "Range":  16,
+                                             "SpotAngle":  0.36
                                          }
                   }
               ]
