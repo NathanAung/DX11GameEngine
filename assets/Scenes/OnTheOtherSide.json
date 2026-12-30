@@ -1413,166 +1413,6 @@
                                                 }
                   },
                   {
-                      "EntityID":  1031,
-                      "NameComponent":  {
-                                            "Name":  "Audio_FlipSFX",
-                                            "IsActive":  true
-                                        },
-                      "TransformComponent":  {
-                                                 "Position":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0
-                                                              ],
-                                                 "Rotation":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0,
-                                                                  1.0
-                                                              ],
-                                                 "Scale":  [
-                                                               1.0,
-                                                               1.0,
-                                                               1.0
-                                                           ]
-                                             },
-                      "AudioComponent":  {
-                                             "AudioID":  979125853166448222,
-                                             "Is3D":  false,
-                                             "Loop":  false,
-                                             "PlayOnCreate":  false,
-                                             "Volume":  0.6499999761581421
-                                         }
-                  },
-                  {
-                      "EntityID":  1032,
-                      "NameComponent":  {
-                                            "Name":  "Audio_JumpSFX",
-                                            "IsActive":  true
-                                        },
-                      "TransformComponent":  {
-                                                 "Position":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0
-                                                              ],
-                                                 "Rotation":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0,
-                                                                  1.0
-                                                              ],
-                                                 "Scale":  [
-                                                               1.0,
-                                                               1.0,
-                                                               1.0
-                                                           ]
-                                             },
-                      "AudioComponent":  {
-                                             "AudioID":  979125853166448222,
-                                             "Is3D":  false,
-                                             "Loop":  false,
-                                             "PlayOnCreate":  false,
-                                             "Volume":  0.44999998807907104
-                                         }
-                  },
-                  {
-                      "EntityID":  1033,
-                      "NameComponent":  {
-                                            "Name":  "Audio_SwitchSFX",
-                                            "IsActive":  true
-                                        },
-                      "TransformComponent":  {
-                                                 "Position":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0
-                                                              ],
-                                                 "Rotation":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0,
-                                                                  1.0
-                                                              ],
-                                                 "Scale":  [
-                                                               1.0,
-                                                               1.0,
-                                                               1.0
-                                                           ]
-                                             },
-                      "AudioComponent":  {
-                                             "AudioID":  979125853166448222,
-                                             "Is3D":  false,
-                                             "Loop":  false,
-                                             "PlayOnCreate":  false,
-                                             "Volume":  0.699999988079071
-                                         }
-                  },
-                  {
-                      "EntityID":  1034,
-                      "NameComponent":  {
-                                            "Name":  "Audio_FailSFX",
-                                            "IsActive":  true
-                                        },
-                      "TransformComponent":  {
-                                                 "Position":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0
-                                                              ],
-                                                 "Rotation":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0,
-                                                                  1.0
-                                                              ],
-                                                 "Scale":  [
-                                                               1.0,
-                                                               1.0,
-                                                               1.0
-                                                           ]
-                                             },
-                      "AudioComponent":  {
-                                             "AudioID":  13027727879852469032,
-                                             "Is3D":  false,
-                                             "Loop":  false,
-                                             "PlayOnCreate":  false,
-                                             "Volume":  0.75
-                                         }
-                  },
-                  {
-                      "EntityID":  1035,
-                      "NameComponent":  {
-                                            "Name":  "Audio_GoalSFX",
-                                            "IsActive":  true
-                                        },
-                      "TransformComponent":  {
-                                                 "Position":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0
-                                                              ],
-                                                 "Rotation":  [
-                                                                  0.0,
-                                                                  0.0,
-                                                                  0.0,
-                                                                  1.0
-                                                              ],
-                                                 "Scale":  [
-                                                               1.0,
-                                                               1.0,
-                                                               1.0
-                                                           ]
-                                             },
-                      "AudioComponent":  {
-                                             "AudioID":  15537899616184861959,
-                                             "Is3D":  false,
-                                             "Loop":  false,
-                                             "PlayOnCreate":  false,
-                                             "Volume":  0.8500000238418579
-                                         }
-                  },
-                  {
                       "EntityID":  1036,
                       "NameComponent":  {
                                             "Name":  "HUD_PhaseFlash",
@@ -5794,6 +5634,454 @@
                                                                   0.9
                                                               ]
                                                 }
+                  },
+                  {
+                      "EntityID":  1121,
+                      "NameComponent":  {
+                                            "Name":  "Audio_FlipON",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  7901044795159806017,
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "PlayOnCreate":  false,
+                                             "Volume":  0.7
+                                         }
+                  },
+                  {
+                      "EntityID":  1122,
+                      "NameComponent":  {
+                                            "Name":  "Audio_FlipOFF",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  4905834414283915581,
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "PlayOnCreate":  false,
+                                             "Volume":  0.7
+                                         }
+                  },
+                  {
+                      "EntityID":  1123,
+                      "NameComponent":  {
+                                            "Name":  "Audio_JumpSFX",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  16890073749921746253,
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "PlayOnCreate":  false,
+                                             "Volume":  0.55
+                                         }
+                  },
+                  {
+                      "EntityID":  1124,
+                      "NameComponent":  {
+                                            "Name":  "Audio_BounceSFX",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  18067210459549606254,
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "PlayOnCreate":  false,
+                                             "Volume":  0.75
+                                         }
+                  },
+                  {
+                      "EntityID":  1125,
+                      "NameComponent":  {
+                                            "Name":  "Audio_FailSFX",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  13509195722558301357,
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "PlayOnCreate":  false,
+                                             "Volume":  0.75
+                                         }
+                  },
+                  {
+                      "EntityID":  1126,
+                      "NameComponent":  {
+                                            "Name":  "Audio_SwitchSFX",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  7161934384397690369,
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "PlayOnCreate":  false,
+                                             "Volume":  0.75
+                                         }
+                  },
+                  {
+                      "EntityID":  1127,
+                      "NameComponent":  {
+                                            "Name":  "Audio_SwitchReleaseSFX",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  8480208910394635966,
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "PlayOnCreate":  false,
+                                             "Volume":  0.65
+                                         }
+                  },
+                  {
+                      "EntityID":  1128,
+                      "NameComponent":  {
+                                            "Name":  "Audio_CheckpointSFX",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  5670065356002131471,
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "PlayOnCreate":  false,
+                                             "Volume":  0.8
+                                         }
+                  },
+                  {
+                      "EntityID":  1129,
+                      "NameComponent":  {
+                                            "Name":  "Audio_StartSFX",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  9617452806462095125,
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "PlayOnCreate":  false,
+                                             "Volume":  0.8
+                                         }
+                  },
+                  {
+                      "EntityID":  1130,
+                      "NameComponent":  {
+                                            "Name":  "Audio_GoalSFX",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  8696599199663045612,
+                                             "Is3D":  false,
+                                             "Loop":  false,
+                                             "PlayOnCreate":  false,
+                                             "Volume":  0.85
+                                         }
+                  },
+                  {
+                      "EntityID":  1131,
+                      "NameComponent":  {
+                                            "Name":  "Audio_AmbienceON",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  10599496048929206655,
+                                             "Is3D":  false,
+                                             "Loop":  true,
+                                             "PlayOnCreate":  true,
+                                             "Volume":  0.38
+                                         }
+                  },
+                  {
+                      "EntityID":  1132,
+                      "NameComponent":  {
+                                            "Name":  "Audio_AmbienceOFF",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  17429175542302932355,
+                                             "Is3D":  false,
+                                             "Loop":  true,
+                                             "PlayOnCreate":  true,
+                                             "Volume":  0
+                                         }
+                  },
+                  {
+                      "EntityID":  1133,
+                      "NameComponent":  {
+                                            "Name":  "Audio_Rolling",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  5232562738640862814,
+                                             "Is3D":  false,
+                                             "Loop":  true,
+                                             "PlayOnCreate":  true,
+                                             "Volume":  0
+                                         }
+                  },
+                  {
+                      "EntityID":  1134,
+                      "NameComponent":  {
+                                            "Name":  "Audio_GoalBeacon",
+                                            "IsActive":  true
+                                        },
+                      "TransformComponent":  {
+                                                 "Position":  [
+                                                                  0,
+                                                                  12.6,
+                                                                  228
+                                                              ],
+                                                 "Rotation":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  1
+                                                              ],
+                                                 "Scale":  [
+                                                               1,
+                                                               1,
+                                                               1
+                                                           ]
+                                             },
+                      "AudioComponent":  {
+                                             "AudioID":  17379667130968029846,
+                                             "Is3D":  true,
+                                             "Loop":  true,
+                                             "PlayOnCreate":  true,
+                                             "Volume":  4.0
+                                         }
                   }
               ]
 }

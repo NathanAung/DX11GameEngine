@@ -1,284 +1,354 @@
 {
-    "Assets": [
-        {
-            "UUID": 15537899616184861959,
-            "Filepath": "assets/Audio/game_clear.mp3",
-            "Type": 3
-        },
-        {
-            "UUID": 9683382933139655263,
-            "Filepath": "assets/Textures/Skybox/top.png",
-            "Type": 2
-        },
-        {
-            "UUID": 7985865248363776622,
-            "Filepath": "assets/Fonts/FiraCode-VariableFont_wght.ttf?size=36.000000",
-            "Type": 8
-        },
-        {
-            "UUID": 2912708784957848480,
-            "Filepath": "primitive://sphere_0.500000_32_32",
-            "Type": 1
-        },
-        {
-            "UUID": 2119067269993951706,
-            "Filepath": "assets/Textures/Skybox/right.png",
-            "Type": 2
-        },
-        {
-            "UUID": 13027727879852469032,
-            "Filepath": "assets/Audio/game_over.wav",
-            "Type": 3
-        },
-        {
-            "UUID": 979125853166448222,
-            "Filepath": "assets/Audio/spawn.mp3",
-            "Type": 3
-        },
-        {
-            "UUID": 9268766310033784945,
-            "Filepath": "assets\\Scenes\\OnTheOtherSide.json",
-            "Type": 7
-        },
-        {
-            "UUID": 9968871561376829310,
-            "Filepath": "primitive://capsule_0.500000_1.000000_32_32",
-            "Type": 1
-        },
-        {
-            "UUID": 14710747089227997418,
-            "Filepath": "assets/Fonts/FiraCode-VariableFont_wght.ttf?size=20.000000",
-            "Type": 8
-        },
-        {
-            "UUID": 3860933371454330626,
-            "Filepath": "assets/Textures/OnTheOtherSide/Checkpoint.png",
-            "Type": 2
-        },
-        {
-            "UUID": 13714719095220767461,
-            "Filepath": "assets/Fonts/FiraCode-VariableFont_wght.ttf?size=24.000000",
-            "Type": 8
-        },
-        {
-            "UUID": 11589594087853715167,
-            "Filepath": "assets/Fonts/FiraCode-VariableFont_wght.ttf?size=32.000000",
-            "Type": 8
-        },
-        {
-            "UUID": 337245871255086469,
-            "Filepath": "shaders/SpritePS.cso",
-            "Type": 4
-        },
-        {
-            "UUID": 16495459297652719601,
-            "Filepath": "assets/Scenes/OnTheOtherSide.json",
-            "Type": 7
-        },
-        {
-            "UUID": 2715196410729707511,
-            "Filepath": "shader://skybox",
-            "Type": 4
-        },
-        {
-            "UUID": 11603876456608686787,
-            "Filepath": "assets/Textures/OnTheOtherSide/Goal.png",
-            "Type": 2
-        },
-        {
-            "UUID": 10368319933607828952,
-            "Filepath": "assets/Scripts/OnTheOtherSide.lua",
-            "Type": 6
-        },
-        {
-            "UUID": 59284984627483255,
-            "Filepath": "cubemap://assets/Textures/Skybox/right.png",
-            "Type": 2
-        },
-        {
-            "UUID": 7497019314190627434,
-            "Filepath": "assets/Scripts/SwitchPlate.lua",
-            "Type": 6
-        },
-        {
-            "UUID": 6889550583040926994,
-            "Filepath": "assets/Textures/OnTheOtherSide/Wall_ON.png",
-            "Type": 2
-        },
-        {
-            "UUID": 4753913475470620405,
-            "Filepath": "assets/Textures/OnTheOtherSide/Block_OFF.png",
-            "Type": 2
-        },
-        {
-            "UUID": 11780843666214400327,
-            "Filepath": "assets/Textures/OnTheOtherSide/Block_ON.png",
-            "Type": 2
-        },
-        {
-            "UUID": 16147775751083666799,
-            "Filepath": "shaders/SkyboxVS.cso",
-            "Type": 4
-        },
-        {
-            "UUID": 13903073062159607403,
-            "Filepath": "assets/Textures/OnTheOtherSide/Block_SHARED.png",
-            "Type": 2
-        },
-        {
-            "UUID": 1267376003797549483,
-            "Filepath": "primitive://default_normal",
-            "Type": 2
-        },
-        {
-            "UUID": 16518450909867337342,
-            "Filepath": "assets/Textures/OnTheOtherSide/Bounce_OFF.png",
-            "Type": 2
-        },
-        {
-            "UUID": 15902670619012471784,
-            "Filepath": "assets/Textures/Skybox/back.png",
-            "Type": 2
-        },
-        {
-            "UUID": 275638975131451410,
-            "Filepath": "assets/Textures/OnTheOtherSide/Bounce_ON.png",
-            "Type": 2
-        },
-        {
-            "UUID": 12791167069988513058,
-            "Filepath": "primitive://quad",
-            "Type": 1
-        },
-        {
-            "UUID": 10658328826484613156,
-            "Filepath": "assets/Textures/OnTheOtherSide/Crate.png",
-            "Type": 2
-        },
-        {
-            "UUID": 8329038399071918847,
-            "Filepath": "assets/Textures/OnTheOtherSide/Door.png",
-            "Type": 2
-        },
-        {
-            "UUID": 1311982968734197351,
-            "Filepath": "assets/Textures/OnTheOtherSide/Switch_Hold.png",
-            "Type": 2
-        },
-        {
-            "UUID": 5722079690729758862,
-            "Filepath": "assets/Textures/OnTheOtherSide/HUD_Flash.png",
-            "Type": 2
-        },
-        {
-            "UUID": 9643158575315879059,
-            "Filepath": "shaders/UnlitPS.cso",
-            "Type": 4
-        },
-        {
-            "UUID": 16188643335521719247,
-            "Filepath": "assets/Textures/OnTheOtherSide/Player_OFF.png",
-            "Type": 2
-        },
-        {
-            "UUID": 17084921830092814473,
-            "Filepath": "assets/Textures/OnTheOtherSide/Player_ON.png",
-            "Type": 2
-        },
-        {
-            "UUID": 653017228141514804,
-            "Filepath": "assets/Textures/OnTheOtherSide/Switch_Perm.png",
-            "Type": 2
-        },
-        {
-            "UUID": 15937384331548624962,
-            "Filepath": "shaders/ShadowVS.cso",
-            "Type": 4
-        },
-        {
-            "UUID": 2539670130411308414,
-            "Filepath": "assets/Textures/OnTheOtherSide/Wall_OFF.png",
-            "Type": 2
-        },
-        {
-            "UUID": 15994344843082299957,
-            "Filepath": "assets/Textures/Skybox/bottom.png",
-            "Type": 2
-        },
-        {
-            "UUID": 3602050225915731236,
-            "Filepath": "shader://shadow",
-            "Type": 4
-        },
-        {
-            "UUID": 13860061581048972029,
-            "Filepath": "assets/Textures/Skybox/front.png",
-            "Type": 2
-        },
-        {
-            "UUID": 13050746282642990608,
-            "Filepath": "assets/Textures/Skybox/left.png",
-            "Type": 2
-        },
-        {
-            "UUID": 14409080882489969412,
-            "Filepath": "primitive://cube",
-            "Type": 1
-        },
-        {
-            "UUID": 7732212442251559810,
-            "Filepath": "primitive://default_orm",
-            "Type": 2
-        },
-        {
-            "UUID": 15864773431018151004,
-            "Filepath": "shader://basic",
-            "Type": 4
-        },
-        {
-            "UUID": 18193558226647339958,
-            "Filepath": "primitive://white",
-            "Type": 2
-        },
-        {
-            "UUID": 14169846368817788524,
-            "Filepath": "shader://sprite",
-            "Type": 4
-        },
-        {
-            "UUID": 1308074020972326474,
-            "Filepath": "shader://unlit",
-            "Type": 4
-        },
-        {
-            "UUID": 15105823326944099912,
-            "Filepath": "shaders/BasicPS.cso",
-            "Type": 4
-        },
-        {
-            "UUID": 4996994332290742404,
-            "Filepath": "shaders/BasicVS.cso",
-            "Type": 4
-        },
-        {
-            "UUID": 3682748388074807068,
-            "Filepath": "shaders/SkyboxPS.cso",
-            "Type": 4
-        },
-        {
-            "UUID": 13040366754150855927,
-            "Filepath": "shaders/SpriteVS.cso",
-            "Type": 4
-        },
-        {
-            "UUID": 9225490579316541101,
-            "Filepath": "shaders/UnlitVS.cso",
-            "Type": 4
-        },
-        {
-            "UUID": 2636222587646203722,
-            "Filepath": "assets/Fonts/FiraCode-VariableFont_wght.ttf",
-            "Type": 8
-        }
-    ]
+    "Assets":  [
+                   {
+                       "UUID":  18067210459549606254,
+                       "Filepath":  "assets/Audio/bouncePad.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  5670065356002131471,
+                       "Filepath":  "assets/Audio/checkpoint.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  8696599199663045612,
+                       "Filepath":  "assets/Audio/clearGame.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  13509195722558301357,
+                       "Filepath":  "assets/Audio/death.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  15537899616184861959,
+                       "Filepath":  "assets/Audio/game_clear.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  13027727879852469032,
+                       "Filepath":  "assets/Audio/game_over.wav",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  17379667130968029846,
+                       "Filepath":  "assets/Audio/GoalAmbience.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  16890073749921746253,
+                       "Filepath":  "assets/Audio/jump.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  4905834414283915581,
+                       "Filepath":  "assets/Audio/phaseOff.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  17429175542302932355,
+                       "Filepath":  "assets/Audio/PhaseOffLoop.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  7901044795159806017,
+                       "Filepath":  "assets/Audio/phaseOn.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  10599496048929206655,
+                       "Filepath":  "assets/Audio/phaseOnLoop.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  5232562738640862814,
+                       "Filepath":  "assets/Audio/rolling.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  979125853166448222,
+                       "Filepath":  "assets/Audio/spawn.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  9617452806462095125,
+                       "Filepath":  "assets/Audio/startGame.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  7161934384397690369,
+                       "Filepath":  "assets/Audio/switchPressed.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  8480208910394635966,
+                       "Filepath":  "assets/Audio/switchReleased.mp3",
+                       "Type":  3
+                   },
+                   {
+                       "UUID":  2636222587646203722,
+                       "Filepath":  "assets/Fonts/FiraCode-VariableFont_wght.ttf",
+                       "Type":  8
+                   },
+                   {
+                       "UUID":  14710747089227997418,
+                       "Filepath":  "assets/Fonts/FiraCode-VariableFont_wght.ttf?size=20.000000",
+                       "Type":  8
+                   },
+                   {
+                       "UUID":  13714719095220767461,
+                       "Filepath":  "assets/Fonts/FiraCode-VariableFont_wght.ttf?size=24.000000",
+                       "Type":  8
+                   },
+                   {
+                       "UUID":  11589594087853715167,
+                       "Filepath":  "assets/Fonts/FiraCode-VariableFont_wght.ttf?size=32.000000",
+                       "Type":  8
+                   },
+                   {
+                       "UUID":  7985865248363776622,
+                       "Filepath":  "assets/Fonts/FiraCode-VariableFont_wght.ttf?size=36.000000",
+                       "Type":  8
+                   },
+                   {
+                       "UUID":  16495459297652719601,
+                       "Filepath":  "assets/Scenes/OnTheOtherSide.json",
+                       "Type":  7
+                   },
+                   {
+                       "UUID":  10368319933607828952,
+                       "Filepath":  "assets/Scripts/OnTheOtherSide.lua",
+                       "Type":  6
+                   },
+                   {
+                       "UUID":  7497019314190627434,
+                       "Filepath":  "assets/Scripts/SwitchPlate.lua",
+                       "Type":  6
+                   },
+                   {
+                       "UUID":  4753913475470620405,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Block_OFF.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  11780843666214400327,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Block_ON.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  13903073062159607403,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Block_SHARED.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  16518450909867337342,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Bounce_OFF.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  275638975131451410,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Bounce_ON.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  3860933371454330626,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Checkpoint.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  10658328826484613156,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Crate.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  8329038399071918847,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Door.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  11603876456608686787,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Goal.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  5722079690729758862,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/HUD_Flash.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  16188643335521719247,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Player_OFF.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  17084921830092814473,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Player_ON.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  1311982968734197351,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Switch_Hold.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  653017228141514804,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Switch_Perm.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  2539670130411308414,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Wall_OFF.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  6889550583040926994,
+                       "Filepath":  "assets/Textures/OnTheOtherSide/Wall_ON.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  15902670619012471784,
+                       "Filepath":  "assets/Textures/Skybox/back.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  15994344843082299957,
+                       "Filepath":  "assets/Textures/Skybox/bottom.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  13860061581048972029,
+                       "Filepath":  "assets/Textures/Skybox/front.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  13050746282642990608,
+                       "Filepath":  "assets/Textures/Skybox/left.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  2119067269993951706,
+                       "Filepath":  "assets/Textures/Skybox/right.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  9683382933139655263,
+                       "Filepath":  "assets/Textures/Skybox/top.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  9268766310033784945,
+                       "Filepath":  "assets\\Scenes\\OnTheOtherSide.json",
+                       "Type":  7
+                   },
+                   {
+                       "UUID":  59284984627483255,
+                       "Filepath":  "cubemap://assets/Textures/Skybox/right.png",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  9968871561376829310,
+                       "Filepath":  "primitive://capsule_0.500000_1.000000_32_32",
+                       "Type":  1
+                   },
+                   {
+                       "UUID":  14409080882489969412,
+                       "Filepath":  "primitive://cube",
+                       "Type":  1
+                   },
+                   {
+                       "UUID":  1267376003797549483,
+                       "Filepath":  "primitive://default_normal",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  7732212442251559810,
+                       "Filepath":  "primitive://default_orm",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  12791167069988513058,
+                       "Filepath":  "primitive://quad",
+                       "Type":  1
+                   },
+                   {
+                       "UUID":  2912708784957848480,
+                       "Filepath":  "primitive://sphere_0.500000_32_32",
+                       "Type":  1
+                   },
+                   {
+                       "UUID":  18193558226647339958,
+                       "Filepath":  "primitive://white",
+                       "Type":  2
+                   },
+                   {
+                       "UUID":  15864773431018151004,
+                       "Filepath":  "shader://basic",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  3602050225915731236,
+                       "Filepath":  "shader://shadow",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  2715196410729707511,
+                       "Filepath":  "shader://skybox",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  14169846368817788524,
+                       "Filepath":  "shader://sprite",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  1308074020972326474,
+                       "Filepath":  "shader://unlit",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  15105823326944099912,
+                       "Filepath":  "shaders/BasicPS.cso",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  4996994332290742404,
+                       "Filepath":  "shaders/BasicVS.cso",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  15937384331548624962,
+                       "Filepath":  "shaders/ShadowVS.cso",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  3682748388074807068,
+                       "Filepath":  "shaders/SkyboxPS.cso",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  16147775751083666799,
+                       "Filepath":  "shaders/SkyboxVS.cso",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  337245871255086469,
+                       "Filepath":  "shaders/SpritePS.cso",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  13040366754150855927,
+                       "Filepath":  "shaders/SpriteVS.cso",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  9643158575315879059,
+                       "Filepath":  "shaders/UnlitPS.cso",
+                       "Type":  4
+                   },
+                   {
+                       "UUID":  9225490579316541101,
+                       "Filepath":  "shaders/UnlitVS.cso",
+                       "Type":  4
+                   }
+               ]
 }

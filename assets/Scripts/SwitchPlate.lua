@@ -9,24 +9,27 @@
 local SWITCH_MAP = {
     -- Beat 4: Permanent switch opens Door 01 permanently
     ["SHARED_Switch_01"] = {
-        mode  = "permanent",
-        door  = "SHARED_Door_01",
-        light = "SwitchLight_01",
-        sfx   = "Audio_SwitchSFX",
+        mode       = "permanent",
+        door       = "SHARED_Door_01",
+        light      = "SwitchLight_01",
+        sfxPress   = "Audio_SwitchSFX",
+        sfxRelease = nil,
     },
     -- Beat 5: Hold switch keeps Door 02 open ONLY while player or crate sits on it
     ["SHARED_HoldSwitch_01"] = {
-        mode  = "hold",
-        door  = "SHARED_Door_02",
-        light = "SwitchLight_02",
-        sfx   = "Audio_SwitchSFX",
+        mode       = "hold",
+        door       = "SHARED_Door_02",
+        light      = "SwitchLight_02",
+        sfxPress   = "Audio_SwitchSFX",
+        sfxRelease = "Audio_SwitchReleaseSFX",
     },
     -- Beat 6: ON-phase permanent switch opens final sanctuary Door 03
     ["ON_Switch_02"] = {
-        mode  = "permanent",
-        door  = "SHARED_Door_03",
-        light = "SwitchLight_03",
-        sfx   = "Audio_SwitchSFX",
+        mode       = "permanent",
+        door       = "SHARED_Door_03",
+        light      = "SwitchLight_03",
+        sfxPress   = "Audio_SwitchSFX",
+        sfxRelease = nil,
     },
 }
 
@@ -35,11 +38,12 @@ local COLOR_OFF = { r = 1.00, g = 0.25, b = 0.20, intensity = 5.0 }
 local COLOR_ON  = { r = 0.22, g = 1.00, b = 0.45, intensity = 6.0 }
 
 -- Runtime state
-local cfg         = nil
-local doorEnt     = nil
-local lightEnt    = nil
-local sfxEnt      = nil
-local isActivated = false
+local cfg           = nil
+local doorEnt       = nil
+local lightEnt      = nil
+local sfxPressEnt   = nil
+local sfxReleaseEnt = nil
+local isActivated   = false
 local occupants   = {}  -- entityName -> true (safe string keys only!)
 local myPos       = { x = 0, y = 0, z = 0 }
 local myHalf      = { x = 1.4, y = 0.2, z = 1.4 }
@@ -59,8 +63,12 @@ local function ApplyVisualState(active, playSound)
         lightEnt:SetLightColor(c.r, c.g, c.b)
         lightEnt:SetLightIntensity(c.intensity)
     end
-    if playSound and sfxEnt then
-        sfxEnt:PlayAudio()
+    if playSound then
+        if active and sfxPressEnt then
+            sfxPressEnt:PlayAudio()
+        elseif (not active) and sfxReleaseEnt then
+            sfxReleaseEnt:PlayAudio()
+        end
     end
 end
 
@@ -100,9 +108,10 @@ function OnCreate()
     myPos = { x = tf.position.x, y = tf.position.y, z = tf.position.z }
     myHalf = { x = tf.scale.x * 0.5, y = tf.scale.y * 0.5, z = tf.scale.z * 0.5 }
 
-    doorEnt  = Scene.FindEntityByName(cfg.door)
-    lightEnt = Scene.FindEntityByName(cfg.light)
-    sfxEnt   = cfg.sfx and Scene.FindEntityByName(cfg.sfx) or nil
+    doorEnt       = Scene.FindEntityByName(cfg.door)
+    lightEnt      = Scene.FindEntityByName(cfg.light)
+    sfxPressEnt   = cfg.sfxPress and Scene.FindEntityByName(cfg.sfxPress) or nil
+    sfxReleaseEnt = cfg.sfxRelease and Scene.FindEntityByName(cfg.sfxRelease) or nil
 
     isActivated = false
     occupants = {}

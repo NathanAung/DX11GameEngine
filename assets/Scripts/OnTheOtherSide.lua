@@ -1,9 +1,6 @@
 -- OnTheOtherSide.lua
--- Milestone 3: Full 6-Beat Level + Title State, Zone HUD & Polish
+-- Milestone 3: Full 6-Beat Level + Title State, Zone HUD & Full Audio Wiring
 -- Attached to: PlayerBall
---
--- Note: Audio hookups are intentionally left on existing placeholders for now
--- until final audio assets are selected.
 --
 -- Controls:
 --   Space / Enter : Start (on Title screen)
@@ -55,6 +52,13 @@ local CFG = {
     -- Textures swapped on flip
     playerTexON       = "assets/Textures/OnTheOtherSide/Player_ON.png",
     playerTexOFF      = "assets/Textures/OnTheOtherSide/Player_OFF.png",
+
+    -- Audio mixing
+    ambienceOnVol     = 0.38,   -- target volume for ON side loop
+    ambienceOffVol    = 0.6,  -- target volume for OFF side loop
+    ambienceFadeSpeed = 3.5,    -- crossfade speed (units/s)
+    rollingMaxVol     = 0.45,   -- volume at full horizontal speed while grounded
+    rollingFadeSpeed  = 10.0,
 }
 
 local ZONE_NAMES = {
@@ -166,11 +170,21 @@ local onMarkers         = {}
 local offMarkers        = {}
 local sunLight          = nil
 local mainCam           = nil
-local sfxFlip           = nil
+local sfxFlipON         = nil
+local sfxFlipOFF        = nil
 local sfxJump           = nil
+local sfxBounce         = nil
 local sfxFail           = nil
+local sfxCheckpoint     = nil
+local sfxStart          = nil
 local sfxGoal           = nil
-local sfxSwitch         = nil
+local ambOn             = nil
+local ambOff            = nil
+local ambGoalBeacon     = nil
+local sfxRolling        = nil
+local curAmbOnVol       = 0.38
+local curAmbOffVol      = 0.0
+local curRollingVol     = 0.0
 local hudPhaseText      = nil
 local hudStatsText      = nil
 local hudHintText       = nil
@@ -426,11 +440,37 @@ local function ApplyPhaseState(silent)
     if not silent then
         if isOn then
             TriggerFlash(1.0, 0.78, 0.40, 0.24, CFG.flashDuration)
+            if sfxFlipON then sfxFlipON:PlayAudio() end
         else
             TriggerFlash(0.30, 0.82, 1.0, 0.24, CFG.flashDuration)
+            if sfxFlipOFF then sfxFlipOFF:PlayAudio() end
         end
-        if sfxFlip then sfxFlip:PlayAudio() end
     end
+end
+
+local function UpdateAmbienceAndRolling(dt, isGrounded, hSpeed)
+    local isOn = (currentPhase == "ON")
+    local targetOn  = isOn and CFG.ambienceOnVol or 0.0
+    local targetOff = isOn and 0.0 or CFG.ambienceOffVol
+    if gameState == "WON" then
+        targetOn  = targetOn * 0.25
+        targetOff = targetOff * 0.25
+    end
+
+    local ak = math.min(1.0, CFG.ambienceFadeSpeed * dt)
+    curAmbOnVol  = curAmbOnVol  + (targetOn  - curAmbOnVol)  * ak
+    curAmbOffVol = curAmbOffVol + (targetOff - curAmbOffVol) * ak
+    if ambOn  then ambOn:SetAudioVolume(curAmbOnVol) end
+    if ambOff then ambOff:SetAudioVolume(curAmbOffVol) end
+
+    local targetRoll = 0.0
+    if gameState == "PLAYING" and not awaitingRespawn and isGrounded and hSpeed > 0.35 then
+        local norm = math.min(1.0, (hSpeed - 0.35) / math.max(0.1, CFG.maxSpeed - 0.35))
+        targetRoll = norm * CFG.rollingMaxVol
+    end
+    local rk = math.min(1.0, CFG.rollingFadeSpeed * dt)
+    curRollingVol = curRollingVol + (targetRoll - curRollingVol) * rk
+    if sfxRolling then sfxRolling:SetAudioVolume(curRollingVol) end
 end
 
 local function BeginRespawn(bannerMsg, delaySec, r, g, b)
@@ -473,7 +513,11 @@ local function TryFlipPhase()
     if crushed then
         crushCount = crushCount + 1
         print("[OnTheOtherSide] CRUSHED by " .. tostring(hitName) .. " on flip to " .. targetPhase)
-        if sfxFlip then sfxFlip:PlayAudio() end
+        if targetPhase == "ON" then
+            if sfxFlipON then sfxFlipON:PlayAudio() end
+        else
+            if sfxFlipOFF then sfxFlipOFF:PlayAudio() end
+        end
         BeginRespawn("CRUSHED", CFG.crushRespawnWait, 1.0, 0.28, 0.24)
         return
     end
@@ -494,11 +538,25 @@ function OnCreate()
     sunLight      = Scene.FindEntityByName("SunLight")
     mainCam       = Scene.FindEntityByName("MainCamera")
 
-    sfxFlip       = Scene.FindEntityByName("Audio_FlipSFX")
+    sfxFlipON     = Scene.FindEntityByName("Audio_FlipON")
+    sfxFlipOFF    = Scene.FindEntityByName("Audio_FlipOFF")
     sfxJump       = Scene.FindEntityByName("Audio_JumpSFX")
+    sfxBounce     = Scene.FindEntityByName("Audio_BounceSFX")
     sfxFail       = Scene.FindEntityByName("Audio_FailSFX")
+    sfxCheckpoint = Scene.FindEntityByName("Audio_CheckpointSFX")
+    sfxStart      = Scene.FindEntityByName("Audio_StartSFX")
     sfxGoal       = Scene.FindEntityByName("Audio_GoalSFX")
-    sfxSwitch     = Scene.FindEntityByName("Audio_SwitchSFX")
+    ambOn         = Scene.FindEntityByName("Audio_AmbienceON")
+    ambOff        = Scene.FindEntityByName("Audio_AmbienceOFF")
+    ambGoalBeacon = Scene.FindEntityByName("Audio_GoalBeacon")
+    sfxRolling    = Scene.FindEntityByName("Audio_Rolling")
+
+    curAmbOnVol   = CFG.ambienceOnVol
+    curAmbOffVol  = 0.0
+    curRollingVol = 0.0
+    if ambOn      then ambOn:SetAudioVolume(curAmbOnVol) end
+    if ambOff     then ambOff:SetAudioVolume(curAmbOffVol) end
+    if sfxRolling then sfxRolling:SetAudioVolume(0.0) end
 
     hudPhaseText  = Scene.FindEntityByName("HUD_PhaseText")
     hudStatsText  = Scene.FindEntityByName("HUD_StatsText")
@@ -555,6 +613,7 @@ function OnUpdate(dt)
     if gameState == "TITLE" then
         local v = self:GetLinearVelocity()
         self:SetLinearVelocity(0.0, v.y, 0.0)
+        UpdateAmbienceAndRolling(dt, true, 0.0)
 
         if Input:IsKeyPressed(Key.Space) or Input:IsKeyPressed(Key.Enter) then
             gameState = "PLAYING"
@@ -562,6 +621,7 @@ function OnUpdate(dt)
             if hudBannerText then hudBannerText:SetText("") end
             if hudHintText then hudHintText:SetTextColor(0.75, 0.78, 0.82, 0.55) end
             TriggerFlash(1.0, 0.90, 0.72, 0.14, 0.22)
+            if sfxStart then sfxStart:PlayAudio() end
         end
         return
     end
@@ -576,6 +636,7 @@ function OnUpdate(dt)
 
     -- Handle pending 1-frame SetActive teleport respawn
     if awaitingRespawn then
+        UpdateAmbienceAndRolling(dt, false, 0.0)
         respawnTimer = respawnTimer - dt
         if respawnTimer <= 0.0 then
             self:SetActive(true)
@@ -586,6 +647,7 @@ function OnUpdate(dt)
 
     -- WON state: wait for Enter to restart cleanly
     if gameState == "WON" then
+        UpdateAmbienceAndRolling(dt, false, 0.0)
         if Input:IsKeyPressed(Key.Enter) then
             Game.Restart()
         end
@@ -668,6 +730,7 @@ function OnUpdate(dt)
     end
 
     self:SetLinearVelocity(vx, vy, vz)
+    UpdateAmbienceAndRolling(dt, grounded, hSpeed)
 
     -- Zone progression cue for entering Beat 2 hallway
     local pos = self:GetTransform().position
@@ -716,7 +779,7 @@ function OnCollisionEnter(other)
         self:SetLinearVelocity(v.x, CFG.bounceSpeed, v.z)
         groundEntities[name] = nil
         coyoteTimer = 0.0
-        if sfxJump then sfxJump:PlayAudio() end
+        if sfxBounce then sfxBounce:PlayAudio() end
         return
     end
 
@@ -737,7 +800,7 @@ function OnCollisionEnter(other)
             end
         end
         ShowBanner("CHECKPOINT  //  " .. (ZONE_NAMES[currentZone] or ""), 0.35, 1.0, 0.55, 1.4)
-        if sfxSwitch then sfxSwitch:PlayAudio() end
+        if sfxCheckpoint then sfxCheckpoint:PlayAudio() end
         return
     end
 
@@ -755,7 +818,9 @@ function OnCollisionEnter(other)
             1.0, 0.96, 0.86, 0.0
         )
         TriggerFlash(1.0, 1.0, 1.0, 0.40, 0.40)
-        if sfxGoal then sfxGoal:PlayAudio() end
+        if ambGoalBeacon then ambGoalBeacon:SetActive(false) end
+        if sfxRolling    then sfxRolling:SetAudioVolume(0.0) end
+        if sfxGoal       then sfxGoal:PlayAudio() end
     end
 end
 

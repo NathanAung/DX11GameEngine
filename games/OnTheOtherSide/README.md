@@ -172,15 +172,40 @@ Every requested feature works within Step Engine's current C++ / Lua capabilitie
 | Ghost Marker Lights | Amber pools `(1.0, 0.62, 0.2)` *(shown during OFF)* | Cyan pools `(0.2, 0.85, 1.0)` *(shown during ON)* | White Goal / Red→Green Switch lights |
 | Player Sphere | Glowing warm amber core texture | Glowing cool cyan core texture | High metallic (`0.85`), low roughness (`0.25`) |
 
-### Audio (Placeholders Now → Swap Later)
-| Event | Current Placeholder Asset | Planned Replacement *(later)* |
-| :--- | :--- | :--- |
-| Phase Flip (`ON` ↔ `OFF`) | `assets/Audio/spawn.mp3` | Crisp resonant synth/breaker clack (distinct pitch per side) |
-| Jump / Bounce Pad | `assets/Audio/spawn.mp3` | Low pneumatic thump / metallic ping |
-| Switch Activated / Deactivated | `assets/Audio/spawn.mp3` | Heavy mechanical relay click |
-| Crushed / Fell Off | `assets/Audio/game_over.wav` | Brutalist bass drop / static cut |
-| Level Complete | `assets/Audio/game_clear.mp3` | Surreal ambient chord swell |
-| Side Ambience *(future)* | — | Subtle warm hum (ON) vs. cold wind/tone (OFF) |
+### Audio Cue Sheet Checklist *(Wired into Scene & Lua!)*
+
+All active cues below are registered in `enginefiles/AssetRegistry.json`, wired in `assets/Scenes/OnTheOtherSide.json`, and triggered in `OnTheOtherSide.lua` / `SwitchPlate.lua`.
+
+#### Must-Have Core SFX *(2D, One-Shot)*
+| Done | # | Moment / Trigger | Type | Ideal Length | Suggested Feel | Selected File |
+| :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| [x] | 1 | **Phase Flip → ON** (`E`) | One-shot | `0.15–0.35s` | Warm, crisp power-up / heavy relay clack with slightly higher tonal ping | `assets/Audio/phaseOn.mp3` |
+| [x] | 2 | **Phase Flip → OFF** (`E`) | One-shot | `0.15–0.35s` | Deeper, colder magnetic shutoff / hollow glass-steel drop | `assets/Audio/phaseOff.mp3` |
+| [x] | 3 | **Jump** (`Space`) | One-shot | `0.10–0.20s` | Subtle pneumatic push or soft muted metallic thump (not cartoony) | `assets/Audio/jump.mp3` |
+| [ ] | 4 | **Landing Impact** *(skipped)* | One-shot | `0.08–0.18s` | Solid stone/concrete ball thud | *(skipped)* |
+| [x] | 5 | **Bounce Pad Launch** (Beats 3 & 6) | One-shot | `0.25–0.50s` | Resonant low springy sci-fi pulse / upward bass whoosh | `assets/Audio/bouncePad.mp3` |
+| [x] | 6 | **Crushed on Flip** | One-shot | `0.40–0.80s` | Heavy brutalist concrete slam + harsh sub-bass thud / static cut | `assets/Audio/death.mp3` |
+| [x] | 7 | **Fell into Void / Manual Reset** | One-shot | `0.30–0.60s` | Short hollow descending sweep or stark power-down tone | `assets/Audio/death.mp3` |
+
+#### Interactive Object & Progression SFX *(2D or 3D)*
+| Done | # | Moment / Trigger | Type | Ideal Length | Suggested Feel | Selected File |
+| :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| [x] | 8 | **Permanent Switch Activated** | One-shot | `0.25–0.45s` | Heavy mechanical lock latch / decisive rising two-note chime | `assets/Audio/switchPressed.mp3` |
+| [x] | 9 | **Hold Switch Pressed** | One-shot | `0.15–0.30s` | Weighted pressure-plate clunk / steady low hum click | `assets/Audio/switchPressed.mp3` |
+| [x] | 10 | **Hold Switch Released** | One-shot | `0.15–0.30s` | Slightly softer downward release clunk | `assets/Audio/switchReleased.mp3` |
+| [ ] | 11 | **Door Open / Close** *(skipped)* | One-shot | `0.30–0.60s` | Instant phase-door hum/snap | *(skipped)* |
+| [x] | 12 | **Checkpoint Reached** | One-shot | `0.40–0.90s` | Minimalist surrealist bell / clean harmonic chime | `assets/Audio/checkpoint.mp3` |
+| [ ] | 13 | **Crate Respawn** *(skipped)* | One-shot | `0.20–0.40s` | Short metallic materialize / warp-in ping | *(skipped)* |
+| [x] | 14 | **Start Game** (Title → Play) | One-shot | `0.30–0.60s` | Deep subtle monolith wake-up tone | `assets/Audio/startGame.mp3` |
+| [x] | 15 | **Goal Reached / Level Complete** | One-shot | `2.0–4.0s` | Surreal, warm-meets-cold ambient chord swell (stark & memorable) | `assets/Audio/clearGame.mp3` |
+
+#### Atmosphere & Polish *(Looping)*
+| Done | # | Moment / Layer | Type | Ideal Length | Suggested Feel | Selected File |
+| :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| [x] | 16 | **ON-Side Ambience** | 2D Loop | `20–60s` seamless | Low warm analog drone (crossfades on flip) | `assets/Audio/phaseOnLoop.mp3` |
+| [x] | 17 | **OFF-Side Ambience** | 2D Loop | `20–60s` seamless | Cold icy wind / sparse eerie high harmonic drone (crossfades with #16) | `assets/Audio/PhaseOffLoop.mp3` |
+| [x] | 18 | **Goal Monolith Beacon** | **3D Spatial Loop** | `5–15s` seamless | Subtle crystalline shimmer/hum — pulls you forward as you approach Beat 6 | `assets/Audio/GoalAmbience.mp3` |
+| [x] | 19 | **Rolling Sound** *(player)* | 2D Loop | `3–6s` seamless | Subtle stone-on-concrete rumble, volume scaled dynamically by speed | `assets/Audio/rolling.mp3` |
 
 ### HUD (Minimal & Stark — `FiraCode-VariableFont_wght.ttf`)
 | Element | Position *(1280×720 ref)* | Content |
@@ -335,12 +360,12 @@ Not required—the entire game ships without touching C++—but these would be t
 - [x] Build out Beats 3–6 inside `assets/Scenes/OnTheOtherSide.json` with glowing marker orbs and verify `MAX_LIGHTS = 16` frustum budget
 - [ ] Playtest full start-to-goal flow and tune difficulty/spacing to ~5 minutes before Milestone 3
 
-### Milestone 3 — Brutalist Polish, Audio & HUD *(In Progress — Audio Sourcing Pending)*
+### Milestone 3 — Brutalist Polish, Audio & HUD *(Audio Wired — Ready for Final Export Test!)*
 - [x] Finalize brutalist concrete/slate PBR materials + stark amber/cyan lighting balance
 - [x] Add Title state (`"ON THE OTHER SIDE -- PRESS SPACE OR ENTER"`), `HUD_ZoneText` (`01 // THRESHOLD` .. `06 // THE OTHER SIDE`), `RESETS` counter, crate reset banner, dimmed gameplay hint, and win summary screen
 - [x] Verify `RuntimeTemplate/DX11Runtime.exe` and `AssetRegistry.json` export readiness
-- [ ] Source final custom audio assets & wire audio hookups *(intentionally deferred)*
-- [ ] Export standalone build via **Export Game** and verify full playthrough from `data.pak`
+- [x] Wire all 16 selected audio cues (14 files, including crossfaded ON/OFF loops, 3D Goal Beacon, and speed-scaled rolling sound)
+- [ ] Playtest full audio mix/volumes & export standalone build via **Export Game** (`data.pak`)
 
 ---
 
@@ -364,3 +389,4 @@ Not required—the entire game ships without touching C++—but these would be t
 - **Draft 4 (2026-12-29):** Completed Milestone 2—added `SwitchPlate.lua`, Crate/Switch/Door textures, Beat 3 (`Ascent` bounce pads + mid-air flip), Beat 4 (`The Lock` permanent switch + Door 01), Beat 5 (`Counterweight` persistent respawning crate + hold switch + Door 02), Beat 6 (`The Other Side` finale with `ON_Switch_02` + Door 03 + Goal Monolith), and Checkpoints 01–05.
 - **Draft 5 (2026-12-29):** Milestone 2 playtest adjustments—widened jump/bounce gaps across Beats 3–6 (`5.2–6.0` flat jumps, `9.0–11.5` bounce launches), added `ON_Marker_09` & `ON_MarkerOrb_09` for `ON_Switch_02`, lowered `SHARED_Crate_01` mass to `0.5`, set `SHARED_HoldSwitch_01` `position.y` to `7.5`, and raised all marker point light intensities to `15.0`.
 - **Draft 6 (2026-12-29):** Milestone 3 (non-audio)—added `TITLE` / `PLAYING` / `WON` state machine, stacked top-left HUD with `HUD_ZoneText` (`01 // THRESHOLD`–`06 // THE OTHER SIDE`), `CRUSHES` / `FALLS` run summary, `"CRATE RESET"` banner, ASCII-safe banner strings for `stb_truetype`, and verified standalone export readiness. Audio hookups deferred pending final asset selection.
+- **Draft 7 (2026-12-31):** Wired all selected audio cues (`14` audio files in `assets/Audio/`): separate ON/OFF flip SFX, jump, bounce pad, death/reset, switch press/release, checkpoint, start game, level clear, crossfaded ON/OFF ambient loops, 3D spatial `GoalAmbience` beacon, and speed-scaled `rolling` loop. Skipped cues #4, #11, and #13 as marked.
