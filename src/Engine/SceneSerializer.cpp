@@ -475,7 +475,7 @@ namespace Engine
                     item["AudioComponent"]["Loop"].GetBool(),
                     item["AudioComponent"]["PlayOnCreate"].GetBool(),
                     static_cast<float>(item["AudioComponent"]["Volume"].GetDouble()),
-                    nullptr, false
+                    nullptr, false, false
                     });
             }
 

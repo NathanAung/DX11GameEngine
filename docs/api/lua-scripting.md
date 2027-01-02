@@ -164,4 +164,4 @@ Bound in Lua as `Entity` and injected into every script environment as `self`. U
 | **`RBMotion`** | `RBMotion.Static`, `RBMotion.Dynamic` |
 | **`Key`** | Letters: `Key.A` .. `Key.Z`<br/>Digits: `Key.Num0` .. `Key.Num9`<br/>Arrows: `Key.Up`, `Key.Down`, `Key.Left`, `Key.Right`<br/>Actions: `Key.Space`, `Key.Escape`, `Key.Enter`, `Key.Tab`, `Key.Backspace`<br/>Modifiers: `Key.LShift`, `Key.RShift`, `Key.LControl`, `Key.RControl`, `Key.LAlt`, `Key.RAlt` |
 
-> Note: Pressing `Escape` is also handled globally in `src/main.cpp` (`SDL_SCANCODE_ESCAPE`) to close the window.
+> Note: In Editor builds (`#ifndef DIST_BUILD`), pressing `Escape` closes the window globally in `src/main.cpp`. In standalone (`DX11Runtime`) builds (v1.1+), `Key.Escape` is left free for Lua scripts to handle (e.g., pause menus or `Game.Quit()`).

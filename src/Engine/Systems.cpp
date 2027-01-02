@@ -293,8 +293,11 @@ namespace Engine
             for (auto ent : lightViewIter) {
                 const auto& lt = lightViewIter.get<LightComponent>(ent);
 
-				// Only consider active directional lights for shadow mapping
-                if (lt.type == Engine::LightType::Directional && lt.isActive) {
+                // Respect both master entity toggle and component active toggle
+                bool isEntityActive = scene.registry.all_of<NameComponent>(ent)
+                    ? scene.registry.get<NameComponent>(ent).isActive
+                    : true;
+                if (isEntityActive && lt.type == Engine::LightType::Directional && lt.isActive) {
                     const auto& tf = lightViewIter.get<TransformComponent>(ent);
                     XMVECTOR q = XMLoadFloat4(&tf.rotation);
                     XMVECTOR fwd = XMVector3Rotate(XMVectorSet(0, 0, 1, 0), XMQuaternionNormalize(q));
@@ -1272,11 +1275,12 @@ namespace Engine
                 ac.soundHandle = audioManager.LoadSound(ac.audioID, assetManager, ac.is3D, ac.loop);
             }
 
-            // Play if requested
-            if (ac.soundHandle && ac.playOnCreate && !ac.isPlaying)
+            // Auto-play once if requested (hasAutoPlayed keeps StopAudio() from restarting every frame)
+            if (ac.soundHandle && ac.playOnCreate && !ac.hasAutoPlayed)
             {
                 audioManager.PlayAudio(ac.soundHandle);
                 ac.isPlaying = true;
+                ac.hasAutoPlayed = true;
             }
 
             // Sync 3D Position

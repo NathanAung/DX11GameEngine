@@ -435,14 +435,13 @@ namespace Engine {
             {
                 if (script.isInitialized)
                 {
-                    // Verify the requested function exists in this script's environment
-                    sol::function callback = script.env[functionName];
+                    // Cast to protected_function so Lua errors log instead of aborting
+                    sol::protected_function callback = script.env[functionName];
                     if (callback.valid())
                     {
-                        // Wrap the OTHER entity in a ScriptEntity to pass as the argument
-                        ScriptEntity otherScriptEnt(otherEntity, m_scene);
-
-                        auto result = callback(otherScriptEnt);
+                        // Pass as an rvalue so sol2 copies ScriptEntity into Lua userdata
+                        // instead of storing a dangling pointer to a C++ stack variable.
+                        auto result = callback(ScriptEntity(otherEntity, m_scene));
                         if (!result.valid()) {
                             sol::error err = result;
                             std::fprintf(stderr, "Lua Collision Error (%s): %s\n", functionName.c_str(), err.what());

@@ -446,6 +446,7 @@ namespace Engine
                 // Reset runtime handle so it dynamically reloads a fresh copy on Play
                 ac.soundHandle = nullptr;
                 ac.isPlaying = false;
+                ac.hasAutoPlayed = false;
                 registry.emplace<AudioComponent>(restored, ac);
             }
             if (m_backupRegistry.all_of<SpriteRendererComponent>(entity)) registry.emplace<SpriteRendererComponent>(restored, m_backupRegistry.get<SpriteRendererComponent>(entity));

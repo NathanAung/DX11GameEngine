@@ -198,6 +198,7 @@ namespace Engine
         // Runtime state (Managed by AudioSystem)
         void* soundHandle = nullptr;
         bool isPlaying = false;
+        bool hasAutoPlayed = false; // Prevents playOnCreate from restarting after StopAudio()
     };
 
     // 2D Sprite Renderer for UI and HUD elements

@@ -128,3 +128,19 @@ cmake --build out/build/x64-Release --config Release
 - [アセットの追加と管理](guides/adding-assets.md) — 3D モデル、PBR テクスチャマップ、オーディオクリップ、TrueType フォント、スカイボックスのインポート手順。
 - [シーンの作成・編集・エクスポート](guides/creating-scenes.md) — ビューポート操作、ギズモ、Hierarchy / Inspector ワークフロー、JSON シーン保存、スタンドアロンゲームのエクスポート。
 - [Lua ゲームプレイスクリプトの作成](guides/writing-scripts.md) — スクリプトのライフサイクル、移動制御、スポーン処理、レイキャスト、衝突判定、UI HUD 制御、よくある注意点。
+
+---
+
+## バージョン履歴
+
+### v1.1 — 安定性・バグ修正アップデート *(開発中)*
+- **安全な Lua 衝突コールバック (`PhysicsManager.cpp`):** `ScriptEntity(otherEntity, m_scene)` を右辺値として渡すことで、`sol2` がダングリングなスタックポインタではなく Lua userdata へ値コピーするよう修正。また `sol::protected_function` で呼び出すことで、Lua エラー時の異常終了を防止しログ出力のみに改善。
+- **スタンドアロン再スタート時のビューポート修正 (`main.cpp`):** `g_windowWidth` / `g_windowHeight` を変更可能にして `SDL_WINDOWEVENT_SIZE_CHANGED` で更新し、`DIST_BUILD` の `Game.Restart()` 後に `ViewportComponent` の解像度を復元することで、UI テキストが `1280×720` に引き伸ばされてぼやける問題を修正。
+- **シャドウパスの有効フラグ判定 (`Systems.cpp`):** 平行光源のカスケードシャドウパスに欠けていた `NameComponent.isActive` チェックを追加し、無効化された平行光源が影を残す問題を解消。
+- **フォント仮想パスの書式統一 (`FontManager.cpp`):** `LoadFont` の `?size=` タグを整数表記（`std::to_string(static_cast<int>(fontSize))`）に統一し、`ScriptEntity::SetFont` との不一致による重複 UUID 生成を防止。
+- **`playOnCreate` 音源での `StopAudio()` 修正 (`Components.h`, `Systems.cpp`, `Scene.cpp`, `SceneSerializer.cpp`):** `AudioComponent` にランタイム用 `hasAutoPlayed` フラグを追加し、`StopAudio()` 呼び出し直後に次フレームで自動再生が再開してしまう問題を修正。
+- **アセットパスのスラッシュ正規化 (`AssetManager.cpp`):** `ImportAsset`・`LoadRegistry`・`MountVFS` でバックスラッシュ（`\`）をスラッシュ（`/`）へ正規化し、Windows 環境での重複登録を防止。
+- **スタンドアロン版の `Escape` キー制御 (`main.cpp`):** グローバルな `Escape` キー終了処理をエディタビルド（`#ifndef DIST_BUILD`）のみに限定し、スタンドアロンゲームでは Lua から `Key.Escape` と `Game.Quit()` で自由に扱えるよう改善。
+
+### v1.0 — 初回リリース
+- フォワード PBR + 3 カスケードシャドウ DX11 レンダラー、侵入型階層を持つ EnTT ECS、マルチスレッド Jolt Physics、サンドボックス Lua スクリプティング（`sol2`）、`miniaudio` 2D/3D 空間オーディオ、2D スプライト / TTF HUD、Dear ImGui + ImGuizmo エディタ、UUID `AssetRegistry.json`、`PAK2` VFS、ワンクリック単体ゲーム書き出しを搭載した初回リリース。
