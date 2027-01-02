@@ -42,6 +42,9 @@ Define any subset of these global functions inside a `.lua` script; `ScriptSyste
 | Lua Call | Return Type | Description |
 | :--- | :--- | :--- |
 | `Physics.CastRay(ox, oy, oz, dx, dy, dz)` | `Entity \| nil` | Fires a world-space ray from `(ox, oy, oz)` along `(dx, dy, dz)` via `Scene::CastRay` (Jolt narrow-phase up to 1000 units, with OBB fallback). Returns the hit `Entity`, or `nil` if nothing was hit. |
+| `Physics.CastRayHit(ox, oy, oz, dx, dy, dz)` | `table \| nil` | Fires a normalized world-space ray (Jolt narrow-phase up to 1000 units, with OBB fallback). Returns `{ entity = Entity, point = Vector3, normal = Vector3, distance = number }`, or `nil` if nothing was hit. |
+| `Physics.OverlapSphere(cx, cy, cz, radius)` | `Entity[]` | Returns a 1-indexed Lua array of unique `Entity` objects whose Jolt rigid bodies overlap the sphere at `(cx, cy, cz)` with `radius`. |
+| `Physics.OverlapBox(cx, cy, cz, hx, hy, hz)` | `Entity[]` | Returns a 1-indexed Lua array of unique `Entity` objects whose Jolt rigid bodies overlap the axis-aligned box centered at `(cx, cy, cz)` with half-extents `(hx, hy, hz)`. |
 
 ### `Scene` Table
 
@@ -79,6 +82,8 @@ Retrieved via `self:GetTransform()`.
 | `scale` | Property | `Vector3` | Gets a copy of local scale, or assigns a `Vector3` and sets `isDirty = true`. |
 | `SetPosition` | Method | `tc:SetPosition(x, y, z)` | Sets `tc.position = {x, y, z}` and marks `tc.isDirty = true`. |
 | `SetScale` | Method | `tc:SetScale(x, y, z)` | Sets `tc.scale = {x, y, z}` and marks `tc.isDirty = true`. |
+| `SetEulerRotation` | Method | `tc:SetEulerRotation(pitchDeg, yawDeg, rollDeg)` | Converts Euler angles in degrees to quaternion `tc.rotation` and marks `tc.isDirty = true`. |
+| `GetEulerRotation` | Method | `tc:GetEulerRotation()` | Returns `tc.rotation` converted to Euler angles `{pitch, yaw, roll}` in degrees (`Vector3`). |
 
 > **Important Value-Semantics Note:** Reading `tc.position` or `tc.scale` returns a `Vector3` **by value**. Mutating a single field directly (`self:GetTransform().position.x = 5`) modifies a temporary copy and will *not* move the entity. Always use `self:GetTransform():SetPosition(x, y, z)` or assign a full `Vector3` (`tc.position = Vector3.new(x, y, z)`).
 
@@ -95,6 +100,7 @@ Bound in Lua as `Entity` and injected into every script environment as `self`. U
 | `entity:GetName()` | `string` | Returns `NameComponent::name`, or `"Unknown"` if absent. |
 | `entity:IsActive()` | `boolean` | Returns `NameComponent::isActive` (`false` if invalid). |
 | `entity:SetActive(active)` | `void` | Sets `NameComponent::isActive` (`boolean`). |
+| `entity:SetActiveRecursive(active)` | `void` | Sets `NameComponent::isActive` on this entity and all descendants in its `RelationshipComponent` hierarchy. Note: `ScriptSystemUpdate` continues ticking inactive entities. |
 | `entity:GetTransform()` | `TransformComponent&` | Returns a reference to the entity's `TransformComponent`. |
 | `entity:GetForwardVector()` | `Vector3` | Returns `(0, 0, 1)` rotated by the entity's normalized quaternion. |
 | `entity:GetRightVector()` | `Vector3` | Returns `(1, 0, 0)` rotated by the entity's normalized quaternion. |
@@ -132,6 +138,7 @@ Bound in Lua as `Entity` and injected into every script environment as `self`. U
 | `entity:ApplyLinearImpulse(x, y, z)` | `void` | Applies an instantaneous world-space impulse (`JPH::BodyInterface::AddImpulse`) to a valid rigid body. |
 | `entity:SetLinearVelocity(x, y, z)` | `void` | Directly sets linear velocity (`JPH::BodyInterface::SetLinearVelocity`). |
 | `entity:GetLinearVelocity()` | `Vector3` | Returns current linear velocity from Jolt (`{0, 0, 0}` if invalid). |
+| `entity:Teleport(x, y, z)` | `void` | Moves `TransformComponent::position` to `(x, y, z)`, computes world position for parented entities, immediately snaps the Jolt body position, and zeroes linear/angular velocity on dynamic bodies. |
 
 #### Materials, Lighting, Audio & 2D UI Mutation
 
@@ -141,11 +148,15 @@ Bound in Lua as `Entity` and injected into every script environment as `self`. U
 | `entity:SetAlbedo(filepath)` | `void` | Imports texture `filepath`, assigns `albedoMapID`, and switches `matType` to `Textured`. |
 | `entity:SetNormal(filepath)` | `void` | Imports texture `filepath`, assigns `normalMapID`, and switches `matType` to `Textured`. |
 | `entity:SetORM(filepath)` | `void` | Imports texture `filepath`, assigns `ormMapID`, and switches `matType` to `Textured`. |
+| `entity:SetBaseColor(r, g, b, a)` | `void` | Sets `MeshRendererComponent::baseColor` (`float` RGBA). |
+| `entity:SetRoughness(roughness)` | `void` | Clamps `roughness` to `[0.0, 1.0]` and updates `MeshRendererComponent::roughness`. |
+| `entity:SetMetallic(metallic)` | `void` | Clamps `metallic` to `[0.0, 1.0]` and updates `MeshRendererComponent::metallic`. |
 | `entity:SetLightColor(r, g, b)` | `void` | Updates `LightComponent::color` (`float` RGB). |
 | `entity:SetLightIntensity(intensity)` | `void` | Updates `LightComponent::intensity`. |
 | `entity:PlayAudio()` | `void` | Plays (or restarts) the entity's `AudioComponent`, lazily loading the sound handle if not yet loaded. |
 | `entity:StopAudio()` | `void` | Stops active playback on the entity's `AudioComponent`. |
 | `entity:SetAudioVolume(volume)` | `void` | Clamps `volume` to `[0.0, 1.0]` and updates `AudioComponent::volume`. |
+| `entity:SetAudioDistance(minDistance, maxDistance)` | `void` | Clamps `minDistance >= 0.0` and `maxDistance >= minDistance`, updates `AudioComponent`, and applies attenuation immediately if a 3D sound handle is loaded. |
 | `entity:SetSprite(filepath)` | `void` | Imports texture `filepath` and assigns `SpriteRendererComponent::textureID`. |
 | `entity:SetSpriteTint(r, g, b, a)` | `void` | Updates `SpriteRendererComponent::tintColor`. |
 | `entity:SetText(text)` | `void` | Updates `TextRendererComponent::text`. |

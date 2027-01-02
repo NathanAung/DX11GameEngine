@@ -1283,13 +1283,14 @@ namespace Engine
                 ac.hasAutoPlayed = true;
             }
 
-            // Sync 3D Position
+            // Sync 3D Position & Attenuation
             if (ac.soundHandle && ac.is3D)
             {
                 // Decompose world matrix for true absolute world position
                 DirectX::XMVECTOR s, r, t;
                 DirectX::XMMatrixDecompose(&s, &r, &t, DirectX::XMLoadFloat4x4(&tc.worldMatrix));
                 audioManager.SetAudioPosition(ac.soundHandle, DirectX::XMVectorGetX(t), DirectX::XMVectorGetY(t), DirectX::XMVectorGetZ(t));
+                audioManager.SetAudioAttenuation(ac.soundHandle, ac.minDistance, ac.maxDistance);
             }
 
             // Sync Volume

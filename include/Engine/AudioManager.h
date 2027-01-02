@@ -29,6 +29,7 @@ namespace Engine
         void StopAudio(void* soundHandle);
         void SetAudioPosition(void* soundHandle, float x, float y, float z);
         void SetAudioVolume(void* soundHandle, float volume);
+        void SetAudioAttenuation(void* soundHandle, float minDistance, float maxDistance);
         void DestroyAudio(void* soundHandle);
 
 		// Listener control for 3D spatialization

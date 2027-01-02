@@ -108,6 +108,16 @@ struct TransformComponent;
 struct RigidBodyComponent;
 class MeshManager;
 
+// Detailed raycast result returned by CastRayHit
+struct RayHit
+{
+    entt::entity entity = entt::null;
+    DirectX::XMFLOAT3 point{ 0.0f, 0.0f, 0.0f };
+    DirectX::XMFLOAT3 normal{ 0.0f, 1.0f, 0.0f };
+    float distance = 0.0f;
+    bool hit = false;
+};
+
 // Contact Listener to route collisions back to Lua
 class PhysicsContactListener : public JPH::ContactListener {
 public:
@@ -169,6 +179,13 @@ public:
 
 	// Raycast and return hit entity (or null if no hit)
     entt::entity CastRay(const Engine::Math::Ray& ray, entt::registry& registry);
+
+    // Raycast and return hit details (entity, world point, surface normal, distance)
+    RayHit CastRayHit(const Engine::Math::Ray& ray, entt::registry& registry);
+
+    // Overlap queries returning all entities whose rigid bodies intersect the given shape
+    std::vector<entt::entity> OverlapSphere(const DirectX::XMFLOAT3& center, float radius, entt::registry& registry);
+    std::vector<entt::entity> OverlapBox(const DirectX::XMFLOAT3& center, const DirectX::XMFLOAT3& halfExtent, entt::registry& registry);
 
     // Teleport a body to match the current TransformComponent, and rebuild it if scale changed
     void ResetBodyTransform(const TransformComponent& tc, RigidBodyComponent& rbc, const MeshManager& meshManager);

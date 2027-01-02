@@ -148,6 +148,7 @@ struct AssetManager::TOCEntry
 
 - **Collision Layers**: `Layers::NON_MOVING` (`0`), `Layers::MOVING` (`1`), implemented by `BPLayerInterfaceImpl`, `ObjectVsBroadPhaseLayerFilterImpl`, and `ObjectLayerPairFilterImpl`.
 - **`PhysicsContactListener`**: Inherits `JPH::ContactListener`; overrides `OnContactValidate`, `OnContactAdded`, `OnContactPersisted`, and `OnContactRemoved`, plus `void FlushEvents()` to dispatch Lua collision callbacks on the main thread.
+- **`RayHit`**: `{ entt::entity entity, DirectX::XMFLOAT3 point, DirectX::XMFLOAT3 normal, float distance, bool hit }`.
 - **`PhysicsManager` Methods**:
     - `bool Initialize(Scene* scene)` / `void Shutdown()`
     - `void Update(float deltaTime)` — Clamps `deltaTime <= 1/30s`, steps Jolt with 4 collision sub-steps, and calls `FlushEvents()`.
@@ -155,6 +156,9 @@ struct AssetManager::TOCEntry
     - `JPH::BodyID CreateRigidBody(entt::entity entity, const TransformComponent& tc, const RigidBodyComponent& rbc, const MeshManager& meshManager)`
     - `void RemoveRigidBody(JPH::BodyID bodyID)`
     - `entt::entity CastRay(const Math::Ray& ray, entt::registry& registry)`
+    - `RayHit CastRayHit(const Math::Ray& ray, entt::registry& registry)` — Returns hit entity, world-space point, surface normal, and distance.
+    - `std::vector<entt::entity> OverlapSphere(const DirectX::XMFLOAT3& center, float radius, entt::registry& registry)`
+    - `std::vector<entt::entity> OverlapBox(const DirectX::XMFLOAT3& center, const DirectX::XMFLOAT3& halfExtent, entt::registry& registry)`
     - `void ResetBodyTransform(const TransformComponent& tc, RigidBodyComponent& rbc, const MeshManager& meshManager)`
 
 ### `Engine::AudioManager` (`include/Engine/AudioManager.h`)
@@ -163,7 +167,8 @@ struct AssetManager::TOCEntry
 - `void PlaySound2D(UUID assetID, AssetManager& assetManager)` — Fire-and-forget 2D playback (Editor mode only; logs warning in VFS mode).
 - `void* LoadSound(UUID assetID, AssetManager& assetManager, bool is3D, bool loop)` — Returns an opaque `AudioInstance*` handle.
 - `void PlayAudio(void* soundHandle)` / `void StopAudio(void* soundHandle)` / `void DestroyAudio(void* soundHandle)`
-- `void SetAudioPosition(void* soundHandle, float x, float y, float z)` / `void SetAudioVolume(void* soundHandle, float volume)`
+- `void SetAudioPosition(void* soundHandle, float x, float y, float z)` / `void SetAudioVolume(void* soundHandle, float volume)` (clamped to `[0.0f, 1.0f]`)
+- `void SetAudioAttenuation(void* soundHandle, float minDistance, float maxDistance)` — Configures `miniaudio` 3D attenuation distances.
 - `void SetListenerPosition(float px, float py, float pz, float fx, float fy, float fz)`
 - `ma_engine* GetEngine() const`
 

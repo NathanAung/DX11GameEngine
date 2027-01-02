@@ -1,5 +1,8 @@
 #include "Engine/PhysicsManager.h"
 #include <thread>
+#include <algorithm>
+#include <cmath>
+#include <unordered_set>
 #include <DirectXMath.h>
 #include "Engine/Components.h"
 #include "Engine/MeshManager.h"
@@ -10,9 +13,12 @@
 #include <Jolt/Physics/Collision/Shape/ConvexHullShape.h>
 #include <Jolt/Physics/Collision/Shape/ScaledShape.h>  // apply runtime scaling
 
-// Jolt raycasting
+// Jolt raycasting & overlap queries
 #include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/CastResult.h>
+#include <Jolt/Physics/Collision/CollideShape.h>
+#include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
+#include <Jolt/Physics/Body/BodyLock.h>
 
 using namespace JPH;
 
@@ -148,6 +154,155 @@ namespace Engine {
         }
 
         return entt::null;
+    }
+
+
+    static inline std::vector<entt::entity> CollectOverlappingEntities(JPH::PhysicsSystem* physicsSystem, const JPH::Shape* shape, const DirectX::XMFLOAT3& center, entt::registry& registry)
+    {
+        std::vector<entt::entity> results;
+        if (!physicsSystem || !shape)
+            return results;
+
+        JPH::RMat44 transform = JPH::RMat44::sTranslation(JPH::RVec3(center.x, center.y, center.z));
+        JPH::AllHitCollisionCollector<JPH::CollideShapeCollector> collector;
+        JPH::CollideShapeSettings settings;
+
+        physicsSystem->GetNarrowPhaseQuery().CollideShape(
+            shape,
+            JPH::Vec3::sReplicate(1.0f),
+            transform,
+            settings,
+            JPH::RVec3::sZero(),
+            collector
+        );
+
+        if (!collector.HadHit())
+            return results;
+
+        // Map active BodyIDs to ECS entities once for O(1) lookup per hit
+        std::unordered_map<uint32_t, entt::entity> bodyToEntity;
+        auto view = registry.view<Engine::RigidBodyComponent>();
+        for (auto ent : view)
+        {
+            JPH::BodyID id = view.get<Engine::RigidBodyComponent>(ent).bodyID;
+            if (!id.IsInvalid())
+            {
+                bodyToEntity[id.GetIndexAndSequenceNumber()] = ent;
+            }
+        }
+
+        // Deduplicate in case a multi-triangle or compound shape generated multiple contacts on the same body
+        std::unordered_set<uint32_t> seen;
+        results.reserve(collector.mHits.size());
+        for (const auto& hit : collector.mHits)
+        {
+            const uint32_t key = hit.mBodyID2.GetIndexAndSequenceNumber();
+            if (!seen.insert(key).second)
+                continue;
+
+            auto it = bodyToEntity.find(key);
+            if (it != bodyToEntity.end())
+            {
+                results.push_back(it->second);
+            }
+        }
+
+        return results;
+    }
+
+
+    RayHit PhysicsManager::CastRayHit(const Engine::Math::Ray& ray, entt::registry& registry)
+    {
+        RayHit result;
+        if (!m_physicsSystem)
+            return result;
+
+        float dirLenSq = ray.direction.x * ray.direction.x +
+                         ray.direction.y * ray.direction.y +
+                         ray.direction.z * ray.direction.z;
+        if (dirLenSq <= 1e-12f)
+            return result;
+
+        float invLen = 1.0f / std::sqrt(dirLenSq);
+        constexpr float maxDistance = 1000.0f;
+
+        JPH::RVec3 origin(ray.origin.x, ray.origin.y, ray.origin.z);
+        JPH::Vec3 direction(
+            ray.direction.x * invLen * maxDistance,
+            ray.direction.y * invLen * maxDistance,
+            ray.direction.z * invLen * maxDistance
+        );
+
+        JPH::RRayCast joltRay{ origin, direction };
+        JPH::RayCastResult hit;
+
+        if (!m_physicsSystem->GetNarrowPhaseQuery().CastRay(joltRay, hit))
+            return result;
+
+        // Match hit BodyID back to an ECS entity
+        entt::entity hitEntity = entt::null;
+        auto view = registry.view<Engine::RigidBodyComponent>();
+        for (auto ent : view)
+        {
+            if (view.get<Engine::RigidBodyComponent>(ent).bodyID == hit.mBodyID)
+            {
+                hitEntity = ent;
+                break;
+            }
+        }
+
+        if (hitEntity == entt::null)
+            return result;
+
+        JPH::RVec3 hitPoint = joltRay.GetPointOnRay(hit.mFraction);
+        result.entity = hitEntity;
+        result.point = DirectX::XMFLOAT3(
+            static_cast<float>(hitPoint.GetX()),
+            static_cast<float>(hitPoint.GetY()),
+            static_cast<float>(hitPoint.GetZ())
+        );
+        result.distance = hit.mFraction * maxDistance;
+
+        JPH::BodyLockRead lock(m_physicsSystem->GetBodyLockInterface(), hit.mBodyID);
+        if (lock.Succeeded())
+        {
+            JPH::Vec3 n = lock.GetBody().GetWorldSpaceSurfaceNormal(hit.mSubShapeID2, hitPoint);
+            result.normal = DirectX::XMFLOAT3(n.GetX(), n.GetY(), n.GetZ());
+        }
+
+        result.hit = true;
+        return result;
+    }
+
+
+    std::vector<entt::entity> PhysicsManager::OverlapSphere(const DirectX::XMFLOAT3& center, float radius, entt::registry& registry)
+    {
+        if (!m_physicsSystem || radius <= 0.0f)
+            return {};
+
+        JPH::SphereShapeSettings settings(radius);
+        auto res = settings.Create();
+        if (res.HasError())
+            return {};
+
+        return CollectOverlappingEntities(m_physicsSystem, res.Get().GetPtr(), center, registry);
+    }
+
+
+    std::vector<entt::entity> PhysicsManager::OverlapBox(const DirectX::XMFLOAT3& center, const DirectX::XMFLOAT3& halfExtent, entt::registry& registry)
+    {
+        if (!m_physicsSystem || halfExtent.x <= 0.0f || halfExtent.y <= 0.0f || halfExtent.z <= 0.0f)
+            return {};
+
+        const float minExtent = std::min(halfExtent.x, std::min(halfExtent.y, halfExtent.z));
+        const float convexRadius = std::min(JPH::cDefaultConvexRadius, minExtent);
+
+        JPH::BoxShapeSettings settings(JPH::Vec3(halfExtent.x, halfExtent.y, halfExtent.z), convexRadius);
+        auto res = settings.Create();
+        if (res.HasError())
+            return {};
+
+        return CollectOverlappingEntities(m_physicsSystem, res.Get().GetPtr(), center, registry);
     }
 
 

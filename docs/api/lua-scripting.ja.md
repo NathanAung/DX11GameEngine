@@ -42,6 +42,9 @@
 | Lua 呼び出し | 戻り値型 | 説明 |
 | :--- | :--- | :--- |
 | `Physics.CastRay(ox, oy, oz, dx, dy, dz)` | `Entity \| nil` | `Scene::CastRay` を介してワールド座標 `(ox, oy, oz)` から方向 `(dx, dy, dz)` へレイを発射します（最大 1000 単位の Jolt ナローフェーズ判定 + OBB フォールバック）。ヒットした `Entity`、またはヒットなしの場合は `nil` を返します。 |
+| `Physics.CastRayHit(ox, oy, oz, dx, dy, dz)` | `table \| nil` | 正規化したワールド空間レイを発射します（最大 1000 単位の Jolt ナローフェーズ判定 + OBB フォールバック）。`{ entity = Entity, point = Vector3, normal = Vector3, distance = number }`、またはヒットなしの場合は `nil` を返します。 |
+| `Physics.OverlapSphere(cx, cy, cz, radius)` | `Entity[]` | 中心 `(cx, cy, cz)`、半径 `radius` の球と重なる Jolt 剛体を持つ重複なしの `Entity` を 1 始まりの Lua 配列で返します。 |
+| `Physics.OverlapBox(cx, cy, cz, hx, hy, hz)` | `Entity[]` | 中心 `(cx, cy, cz)`、ハーフエクステント `(hx, hy, hz)` の軸平行ボックスと重なる Jolt 剛体を持つ重複なしの `Entity` を 1 始まりの Lua 配列で返します。 |
 
 ### `Scene` テーブル
 
@@ -79,6 +82,8 @@
 | `scale` | プロパティ | `Vector3` | ローカルスケールのコピーを取得、または `Vector3` を代入して `isDirty = true` を設定します。 |
 | `SetPosition` | メソッド | `tc:SetPosition(x, y, z)` | `tc.position = {x, y, z}` を設定し、`tc.isDirty = true` をマークします。 |
 | `SetScale` | メソッド | `tc:SetScale(x, y, z)` | `tc.scale = {x, y, z}` を設定し、`tc.isDirty = true` をマークします。 |
+| `SetEulerRotation` | メソッド | `tc:SetEulerRotation(pitchDeg, yawDeg, rollDeg)` | 度数法のオイラー角をクォータニオンへ変換して `tc.rotation` に設定し、`tc.isDirty = true` をマークします。 |
+| `GetEulerRotation` | メソッド | `tc:GetEulerRotation()` | `tc.rotation` を度数法のオイラー角 `{pitch, yaw, roll}`（`Vector3`）として返します。 |
 
 > **値セマンティクスに関する重要な注意:** `tc.position` や `tc.scale` の読み取りは `Vector3` を **値渡し（コピー）** で返します。そのため、`self:GetTransform().position.x = 5` のように個別フィールドを直接書き換えても一時コピーが変更されるだけで、エンティティは移動しません。必ず `self:GetTransform():SetPosition(x, y, z)` を呼び出すか、`Vector3` 全体を代入（`tc.position = Vector3.new(x, y, z)`）してください。
 
@@ -95,6 +100,7 @@ Lua 上では `Entity` としてバインドされ、各スクリプト環境に
 | `entity:GetName()` | `string` | `NameComponent::name` を返します（存在しない場合は `"Unknown"`）。 |
 | `entity:IsActive()` | `boolean` | `NameComponent::isActive` を返します（無効なエンティティの場合は `false`）。 |
 | `entity:SetActive(active)` | `void` | `NameComponent::isActive` (`boolean`) を設定します。 |
+| `entity:SetActiveRecursive(active)` | `void` | 自身および `RelationshipComponent` 階層下の全子孫エンティティの `NameComponent::isActive` を再帰的に設定します（非アクティブ時も `ScriptSystemUpdate` は継続実行されます）。 |
 | `entity:GetTransform()` | `TransformComponent&` | エンティティの `TransformComponent` への参照を返します。 |
 | `entity:GetForwardVector()` | `Vector3` | エンティティの正規化クォータニオンで `(0, 0, 1)` を回転させた前方ベクトルを返します。 |
 | `entity:GetRightVector()` | `Vector3` | エンティティの正規化クォータニオンで `(1, 0, 0)` を回転させた右方ベクトルを返します。 |
@@ -132,6 +138,7 @@ Lua 上では `Entity` としてバインドされ、各スクリプト環境に
 | `entity:ApplyLinearImpulse(x, y, z)` | `void` | 有効なリジッドボディに対してワールド空間の瞬間的な撃力 (`JPH::BodyInterface::AddImpulse`) を加えます。 |
 | `entity:SetLinearVelocity(x, y, z)` | `void` | 線速度を直接設定します (`JPH::BodyInterface::SetLinearVelocity`)。 |
 | `entity:GetLinearVelocity()` | `Vector3` | Jolt から現在の線速度を取得します（無効時は `{0, 0, 0}`）。 |
+| `entity:Teleport(x, y, z)` | `void` | `TransformComponent::position` を `(x, y, z)` に移動し、親子階層を考慮したワールド座標で Jolt ボディを即時移動します。動的ボディの場合は線速度・角速度をゼロにリセットします。 |
 
 #### マテリアル・ライティング・オーディオ・2D UI 操作
 
@@ -141,11 +148,15 @@ Lua 上では `Entity` としてバインドされ、各スクリプト環境に
 | `entity:SetAlbedo(filepath)` | `void` | テクスチャ `filepath` をインポートして `albedoMapID` に設定し、`matType` を自動的に `Textured` へ切り替えます。 |
 | `entity:SetNormal(filepath)` | `void` | テクスチャ `filepath` をインポートして `normalMapID` に設定し、`matType` を `Textured` へ切り替えます。 |
 | `entity:SetORM(filepath)` | `void` | テクスチャ `filepath` をインポートして `ormMapID` に設定し、`matType` を `Textured` へ切り替えます。 |
+| `entity:SetBaseColor(r, g, b, a)` | `void` | `MeshRendererComponent::baseColor`（`float` RGBA）を設定します。 |
+| `entity:SetRoughness(roughness)` | `void` | `roughness` を `[0.0, 1.0]` にクランプして `MeshRendererComponent::roughness` を更新します。 |
+| `entity:SetMetallic(metallic)` | `void` | `metallic` を `[0.0, 1.0]` にクランプして `MeshRendererComponent::metallic` を更新します。 |
 | `entity:SetLightColor(r, g, b)` | `void` | `LightComponent::color`（`float` RGB）を更新します。 |
 | `entity:SetLightIntensity(intensity)` | `void` | `LightComponent::intensity` を更新します。 |
 | `entity:PlayAudio()` | `void` | エンティティの `AudioComponent` を再生（再生中の場合は先頭から再再生）します。未ロード時はその場でサウンドハンドルをロードします。 |
 | `entity:StopAudio()` | `void` | エンティティの `AudioComponent` の再生を停止します。 |
 | `entity:SetAudioVolume(volume)` | `void` | `volume` を `[0.0, 1.0]` にクランプして `AudioComponent::volume` を更新します。 |
+| `entity:SetAudioDistance(minDistance, maxDistance)` | `void` | `minDistance >= 0.0`・`maxDistance >= minDistance` にクランプして `AudioComponent` を更新し、3D サウンドハンドルがロード済みであれば即時反映します。 |
 | `entity:SetSprite(filepath)` | `void` | テクスチャ `filepath` をインポートし、`SpriteRendererComponent::textureID` に設定します。 |
 | `entity:SetSpriteTint(r, g, b, a)` | `void` | `SpriteRendererComponent::tintColor` を更新します。 |
 | `entity:SetText(text)` | `void` | `TextRendererComponent::text` を更新します。 |
@@ -164,4 +175,4 @@ Lua 上では `Entity` としてバインドされ、各スクリプト環境に
 | **`RBMotion`** | `RBMotion.Static`, `RBMotion.Dynamic` |
 | **`Key`** | 英字: `Key.A` .. `Key.Z`<br/>数字: `Key.Num0` .. `Key.Num9`<br/>矢印キー: `Key.Up`, `Key.Down`, `Key.Left`, `Key.Right`<br/>アクション: `Key.Space`, `Key.Escape`, `Key.Enter`, `Key.Tab`, `Key.Backspace`<br/>修飾キー: `Key.LShift`, `Key.RShift`, `Key.LControl`, `Key.RControl`, `Key.LAlt`, `Key.RAlt` |
 
-> 補足：`Escape` キーの押下はウィンドウ終了処理として `src/main.cpp` (`SDL_SCANCODE_ESCAPE`) でもグローバルに処理されます。
+> 補足：エディタビルド（`#ifndef DIST_BUILD`）では `Escape` キーの押下がウィンドウ終了処理として `src/main.cpp` でグローバルに処理されます。スタンドアロン（`DX11Runtime`）ビルド（v1.1 以降）では、ポーズメニューや `Game.Quit()` 等のため Lua スクリプト側で `Key.Escape` を自由に利用できます。

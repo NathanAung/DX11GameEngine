@@ -194,6 +194,8 @@ namespace Engine
         bool loop = false;
         bool playOnCreate = true;
         float volume = 1.0f; // default to max
+        float minDistance = 1.0f; // 3D audio attenuation inner radius
+        float maxDistance = 50.0f; // 3D audio attenuation outer radius
 
         // Runtime state (Managed by AudioSystem)
         void* soundHandle = nullptr;

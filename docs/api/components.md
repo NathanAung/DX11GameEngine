@@ -178,8 +178,11 @@ Light direction for `Directional` and `Spot` lights is derived from the entity's
 | `loop` | `bool` | `false` | Loops playback continuously when `true`. |
 | `playOnCreate` | `bool` | `true` | Automatically starts playback on the first Play Mode frame. |
 | `volume` | `float` | `1.0f` | Gain multiplier (`[0.0f .. 1.0f]`). |
+| `minDistance` | `float` | `1.0f` | Inner 3D attenuation radius (full volume within this distance). |
+| `maxDistance` | `float` | `50.0f` | Outer 3D attenuation radius (maximum falloff distance). |
 | `soundHandle` | `void*` | `nullptr` | Opaque runtime `AudioInstance*` managed by `AudioSystem` (not serialized). |
 | `isPlaying` | `bool` | `false` | Runtime playback state flag (not serialized). |
+| `hasAutoPlayed` | `bool` | `false` | Runtime guard preventing `playOnCreate` from restarting after `StopAudio()` (not serialized). |
 
 ### `SpriteRendererComponent`
 | Field | Type | Default | Description |
