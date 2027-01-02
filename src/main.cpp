@@ -30,8 +30,8 @@ SDL_Window* g_SDLWindow = nullptr;
 HWND g_Hwnd = nullptr;
 
 // Window dimensions
-const int g_windowWidth = 1280;
-const int g_windowHeight = 720;
+int g_windowWidth = 1280;
+int g_windowHeight = 720;
 
 // Timing variables
 Uint64 g_perfFreq = 0;
@@ -500,15 +500,17 @@ int main(int argc, char** argv)
             if (e.type == SDL_QUIT) g_running = false;
             else if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
             {
-                (void)g_renderer.Resize((UINT)e.window.data1, (UINT)e.window.data2);
+                g_windowWidth = static_cast<int>(e.window.data1);
+                g_windowHeight = static_cast<int>(e.window.data2);
+                (void)g_renderer.Resize(static_cast<UINT>(g_windowWidth), static_cast<UINT>(g_windowHeight));
                 // NOTE: Camera ViewportComponent updates are now handled by the "Scene" ImGui panel sizing.
 
 #ifdef DIST_BUILD
 // In Game Mode, resizing the window must resize the active camera viewport
                 if (g_scene.m_activeRenderCamera != entt::null && g_scene.registry.all_of<Engine::ViewportComponent>(g_scene.m_activeRenderCamera)) {
                     auto& vp = g_scene.registry.get<Engine::ViewportComponent>(g_scene.m_activeRenderCamera);
-                    vp.width = (UINT)e.window.data1;
-                    vp.height = (UINT)e.window.data2;
+                    vp.width = static_cast<UINT>(g_windowWidth);
+                    vp.height = static_cast<UINT>(g_windowHeight);
                 }
 #endif
             }
@@ -548,6 +550,15 @@ int main(int argc, char** argv)
             for (auto entity : camView) {
                 if (!g_scene.registry.all_of<Engine::EditorCamControlComponent>(entity) && g_scene.registry.get<Engine::NameComponent>(entity).isActive) {
                     g_scene.m_activeRenderCamera = entity;
+#ifdef DIST_BUILD
+                    // Restore current window dimensions (backup holds default 1280x720)
+                    // so UI text ortho projection stays 1:1 crisp after restart.
+                    if (g_scene.registry.all_of<Engine::ViewportComponent>(entity)) {
+                        auto& vp = g_scene.registry.get<Engine::ViewportComponent>(entity);
+                        vp.width = static_cast<UINT>(g_windowWidth);
+                        vp.height = static_cast<UINT>(g_windowHeight);
+                    }
+#endif
                     break;
                 }
             }
