@@ -8,8 +8,9 @@ namespace Engine
 {
     UUID FontManager::LoadFont(ID3D11Device* device, Engine::AssetManager& assetManager, const std::string& filepath, float fontSize)
     {
-        // Generate a unique virtual path incorporating the font size
-        std::string virtualPath = filepath + "?size=" + std::to_string(fontSize);
+        // Generate a unique virtual path incorporating the integer font size
+        // (matches ScriptEntity::SetFont to prevent duplicate registry UUIDs).
+        std::string virtualPath = filepath + "?size=" + std::to_string(static_cast<int>(fontSize));
         UUID assetID = assetManager.ImportAsset(virtualPath, Engine::AssetType::Font);
 
         // Return cached font if already loaded

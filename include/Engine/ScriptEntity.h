@@ -54,6 +54,13 @@ namespace Engine
             }
         }
 
+        void SetActiveRecursive(bool active)
+        {
+            if (m_scene) {
+                SetActiveRecursiveInternal(m_scene, m_entity, active);
+            }
+        }
+
         // --- HIERARCHY API ---
 
         // Maps directly to the engine's intrusive linked-list parenting system
@@ -268,6 +275,30 @@ namespace Engine
             }
         }
 
+        void SetBaseColor(float r, float g, float b, float a)
+        {
+            if (m_scene && m_scene->registry.all_of<MeshRendererComponent>(m_entity)) {
+                auto& mr = m_scene->registry.get<MeshRendererComponent>(m_entity);
+                mr.baseColor = DirectX::XMFLOAT4(r, g, b, a);
+            }
+        }
+
+        void SetRoughness(float roughness)
+        {
+            if (m_scene && m_scene->registry.all_of<MeshRendererComponent>(m_entity)) {
+                auto& mr = m_scene->registry.get<MeshRendererComponent>(m_entity);
+                mr.roughness = std::max(0.0f, std::min(roughness, 1.0f));
+            }
+        }
+
+        void SetMetallic(float metallic)
+        {
+            if (m_scene && m_scene->registry.all_of<MeshRendererComponent>(m_entity)) {
+                auto& mr = m_scene->registry.get<MeshRendererComponent>(m_entity);
+                mr.metallic = std::max(0.0f, std::min(metallic, 1.0f));
+            }
+        }
+
         // --- LIGHTING API ---
 
         void SetLightColor(float r, float g, float b)
@@ -383,6 +414,52 @@ namespace Engine
             return DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f);
         }
 
+        // Instantly move the entity (and its Jolt rigid body, if any) while clearing momentum
+        void Teleport(float x, float y, float z)
+        {
+            if (!m_scene || !m_scene->registry.valid(m_entity) || !m_scene->registry.all_of<TransformComponent>(m_entity))
+                return;
+
+            auto& tc = m_scene->registry.get<TransformComponent>(m_entity);
+            tc.position = DirectX::XMFLOAT3(x, y, z);
+            tc.isDirty = true;
+
+            if (!m_scene->GetPhysicsManager() || !m_scene->registry.all_of<RigidBodyComponent>(m_entity))
+                return;
+
+            auto& rb = m_scene->registry.get<RigidBodyComponent>(m_entity);
+            if (rb.bodyID.IsInvalid())
+                return;
+
+            // Compute world position by walking up the parent chain so parented entities teleport cleanly
+            DirectX::XMVECTOR worldPos = DirectX::XMVectorSet(x, y, z, 1.0f);
+            entt::entity current = m_entity;
+            while (m_scene->registry.all_of<RelationshipComponent>(current))
+            {
+                entt::entity parent = m_scene->registry.get<RelationshipComponent>(current).parent;
+                if (parent == entt::null || !m_scene->registry.valid(parent) || !m_scene->registry.all_of<TransformComponent>(parent))
+                    break;
+
+                const auto& ptc = m_scene->registry.get<TransformComponent>(parent);
+                DirectX::XMMATRIX parentLocal =
+                    DirectX::XMMatrixScaling(ptc.scale.x, ptc.scale.y, ptc.scale.z) *
+                    DirectX::XMMatrixRotationQuaternion(DirectX::XMLoadFloat4(&ptc.rotation)) *
+                    DirectX::XMMatrixTranslation(ptc.position.x, ptc.position.y, ptc.position.z);
+                worldPos = DirectX::XMVector3TransformCoord(worldPos, parentLocal);
+                current = parent;
+            }
+
+            DirectX::XMFLOAT3 wp{};
+            DirectX::XMStoreFloat3(&wp, worldPos);
+
+            JPH::BodyInterface& bi = m_scene->GetPhysicsManager()->GetBodyInterface();
+            bi.SetPositionAndRotation(rb.bodyID, JPH::RVec3(wp.x, wp.y, wp.z), bi.GetRotation(rb.bodyID), JPH::EActivation::Activate);
+            if (rb.motionType == RBMotion::Dynamic)
+            {
+                bi.SetLinearAndAngularVelocity(rb.bodyID, JPH::Vec3::sZero(), JPH::Vec3::sZero());
+            }
+        }
+
         
 
 
@@ -429,7 +506,40 @@ namespace Engine
             }
         }
 
+        void SetAudioDistance(float minDistance, float maxDistance)
+        {
+            if (m_scene && m_scene->registry.valid(m_entity) && m_scene->registry.all_of<AudioComponent>(m_entity)) {
+                auto& ac = m_scene->registry.get<AudioComponent>(m_entity);
+                ac.minDistance = std::max(0.0f, minDistance);
+                ac.maxDistance = std::max(ac.minDistance, maxDistance);
+                if (m_scene->GetAudioManager() && ac.soundHandle && ac.is3D) {
+                    m_scene->GetAudioManager()->SetAudioAttenuation(ac.soundHandle, ac.minDistance, ac.maxDistance);
+                }
+            }
+        }
+
     private:
+        static void SetActiveRecursiveInternal(Scene* scene, entt::entity entity, bool active)
+        {
+            if (!scene || entity == entt::null || !scene->registry.valid(entity))
+                return;
+
+            if (scene->registry.all_of<NameComponent>(entity)) {
+                scene->registry.get<NameComponent>(entity).isActive = active;
+            }
+
+            if (scene->registry.all_of<RelationshipComponent>(entity)) {
+                entt::entity child = scene->registry.get<RelationshipComponent>(entity).firstChild;
+                while (child != entt::null && scene->registry.valid(child)) {
+                    entt::entity next = scene->registry.all_of<RelationshipComponent>(child)
+                        ? scene->registry.get<RelationshipComponent>(child).nextSibling
+                        : entt::null;
+                    SetActiveRecursiveInternal(scene, child, active);
+                    child = next;
+                }
+            }
+        }
+
 		entt::entity m_entity;  // The EnTT entity ID that this ScriptEntity wraps
 		Scene* m_scene;         // Pointer to the scene for accessing the registry and physics manager
     };

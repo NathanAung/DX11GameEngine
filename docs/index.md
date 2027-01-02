@@ -128,3 +128,25 @@ Compiled binaries are placed in `out/build/x64-Release/bin/Release/` (`DX11Edito
 - [Adding & Managing Assets](guides/adding-assets.md) — Importing 3D models, PBR texture maps, audio clips, TrueType fonts, and skyboxes.
 - [Creating, Editing & Exporting Scenes](guides/creating-scenes.md) — Viewport navigation, gizmos, Hierarchy/Inspector workflows, JSON scene saving, and standalone game export.
 - [Writing Lua Gameplay Scripts](guides/writing-scripts.md) — Script lifecycle, movement, spawning, raycasting, collisions, UI HUD scripting, and common pitfalls.
+
+---
+
+## Version History
+
+### v1.1 — Stability & Bugfix Update
+- **Safe Lua Collision Callbacks (`PhysicsManager.cpp`):** Passed `ScriptEntity(otherEntity, m_scene)` as an rvalue so `sol2` copies it into Lua userdata instead of storing a dangling stack pointer, and invoked collision callbacks via `sol::protected_function` so Lua errors log cleanly instead of aborting.
+- **Standalone Restart Viewport Fix (`main.cpp`):** Made `g_windowWidth` / `g_windowHeight` mutable, updated them on `SDL_WINDOWEVENT_SIZE_CHANGED`, and restored `ViewportComponent` dimensions after `RestoreFromBackup()` on `Game.Restart()` in `DIST_BUILD` so 2D HUD/text orthographic projection stays sharp instead of stretching to `1280×720`.
+- **Shadow Pass Active Toggle (`Systems.cpp`):** Added the missing `NameComponent.isActive` check in the directional light cascaded shadow pass so disabled directional lights no longer cast stale shadows.
+- **Consistent Font Virtual Paths (`FontManager.cpp`):** Normalized `LoadFont`'s `?size=` tag to integer formatting (`std::to_string(static_cast<int>(fontSize))`) to match `ScriptEntity::SetFont` and prevent duplicate registry UUIDs.
+- **Reliable `StopAudio()` on `playOnCreate` Emitters (`Components.h`, `Systems.cpp`, `Scene.cpp`, `SceneSerializer.cpp`):** Added a runtime `hasAutoPlayed` flag on `AudioComponent` so stopped auto-play sounds no longer restart on the very next frame.
+- **Forward-Slash Asset Path Normalization (`AssetManager.cpp`):** Normalized `'\\'` to `'/'` in `ImportAsset`, `LoadRegistry`, and `MountVFS` to prevent duplicate backslash registry entries across Windows saves.
+- **Standalone `Escape` Key Control (`main.cpp`):** Restricted global `Escape`-to-quit to Editor builds (`#ifndef DIST_BUILD`) so standalone games can bind `Key.Escape` in Lua for pause menus or custom exit logic via `Game.Quit()`.
+- **Instant Teleport API (`ScriptEntity.h`, `Scene.cpp`):** Added `entity:Teleport(x, y, z)` to update `TransformComponent`, compute world-space coordinates for parented entities, snap the Jolt rigid body directly, and zero linear/angular velocity for dynamic bodies.
+- **Euler Rotation Scripting API (`Scene.cpp`):** Added `SetEulerRotation(pitchDeg, yawDeg, rollDeg)` and `GetEulerRotation()` on `TransformComponent`, reusing `Engine::Math::EulerDegreesToQuaternion` / `QuaternionToEulerDegrees`.
+- **Runtime PBR Material Mutation (`ScriptEntity.h`, `Scene.cpp`):** Added `SetBaseColor(r, g, b, a)`, `SetRoughness(val)`, and `SetMetallic(val)` (clamped to `[0.0, 1.0]`) on `Entity`.
+- **Recursive Activation Helper (`ScriptEntity.h`, `Scene.cpp`):** Added `entity:SetActiveRecursive(active)` to toggle `NameComponent::isActive` on an entity and all descendants while keeping `ScriptSystemUpdate` running on inactive entities.
+- **Rich Physics Queries (`PhysicsManager.h/.cpp`, `Scene.cpp`):** Added `PhysicsManager::RayHit`, `CastRayHit` (with OBB fallback in Lua returning `{ entity, point, normal, distance }`), `OverlapSphere(cx, cy, cz, radius)`, and `OverlapBox(cx, cy, cz, hx, hy, hz)` while keeping `Physics.CastRay` backwards-compatible.
+- **3D Audio Attenuation Controls (`Components.h`, `AudioManager.h/.cpp`, `Systems.cpp`, `SceneSerializer.cpp`, `EditorUI.cpp`, `ScriptEntity.h`, `Scene.cpp`):** Added `minDistance` (`1.0f`) and `maxDistance` (`50.0f`) to `AudioComponent` (with backwards-compatible JSON deserialization), Inspector sliders, `AudioManager::SetAudioAttenuation`, Lua `entity:SetAudioDistance(min, max)`, and consistent `[0.0, 1.0]` clamping in `AudioManager::SetAudioVolume`.
+
+### v1.0 — Initial Release
+- Initial release of Step Engine featuring the Forward PBR + 3-cascade shadow DX11 renderer, EnTT ECS with intrusive hierarchies, multi-threaded Jolt Physics, sandboxed Lua scripting (`sol2`), `miniaudio` 2D/3D spatial audio, 2D sprite/TTF HUD rendering, Dear ImGui + ImGuizmo Editor, UUID `AssetRegistry.json`, `PAK2` VFS, and one-click standalone game export.

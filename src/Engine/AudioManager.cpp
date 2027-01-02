@@ -2,6 +2,7 @@
 #include <miniaudio.h>
 #include "Engine/AudioManager.h"
 #include "Engine/AssetManager.h"
+#include <algorithm>
 #include <iostream>
 #include <vector>
 
@@ -153,8 +154,20 @@ namespace Engine
     void AudioManager::SetAudioVolume(void* soundHandle, float volume)
     {
         if (soundHandle) {
-            // miniaudio natively clamps and handles volume scaling
-            ma_sound_set_volume(&static_cast<AudioInstance*>(soundHandle)->sound, volume);
+            const float clamped = std::max(0.0f, std::min(volume, 1.0f));
+            ma_sound_set_volume(&static_cast<AudioInstance*>(soundHandle)->sound, clamped);
+        }
+    }
+
+
+    void AudioManager::SetAudioAttenuation(void* soundHandle, float minDistance, float maxDistance)
+    {
+        if (soundHandle) {
+            const float safeMin = std::max(0.0f, minDistance);
+            const float safeMax = std::max(safeMin, maxDistance);
+            ma_sound* snd = &static_cast<AudioInstance*>(soundHandle)->sound;
+            ma_sound_set_min_distance(snd, safeMin);
+            ma_sound_set_max_distance(snd, safeMax);
         }
     }
 

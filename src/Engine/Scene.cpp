@@ -10,6 +10,8 @@
 #include "Engine/MathUtils.h"
 #include "Engine/Renderer.h"
 #include "Engine/MeshManager.h"
+#include <algorithm>
+#include <cmath>
 #include <filesystem>
 
 using namespace DirectX;
@@ -446,6 +448,7 @@ namespace Engine
                 // Reset runtime handle so it dynamically reloads a fresh copy on Play
                 ac.soundHandle = nullptr;
                 ac.isPlaying = false;
+                ac.hasAutoPlayed = false;
                 registry.emplace<AudioComponent>(restored, ac);
             }
             if (m_backupRegistry.all_of<SpriteRendererComponent>(entity)) registry.emplace<SpriteRendererComponent>(restored, m_backupRegistry.get<SpriteRendererComponent>(entity));
@@ -516,6 +519,13 @@ namespace Engine
             "SetScale", [](TransformComponent& tc, float x, float y, float z) {
                 tc.scale = DirectX::XMFLOAT3(x, y, z);
                 tc.isDirty = true;
+            },
+            "SetEulerRotation", [](TransformComponent& tc, float pitchDeg, float yawDeg, float rollDeg) {
+                tc.rotation = Engine::Math::EulerDegreesToQuaternion(DirectX::XMFLOAT3(pitchDeg, yawDeg, rollDeg));
+                tc.isDirty = true;
+            },
+            "GetEulerRotation", [](const TransformComponent& tc) -> DirectX::XMFLOAT3 {
+                return Engine::Math::QuaternionToEulerDegrees(tc.rotation);
             }
         );
 
@@ -549,6 +559,7 @@ namespace Engine
             "ApplyLinearImpulse", &ScriptEntity::ApplyLinearImpulse,
             "SetLinearVelocity", &ScriptEntity::SetLinearVelocity,
             "GetLinearVelocity", &ScriptEntity::GetLinearVelocity,
+            "Teleport", &ScriptEntity::Teleport,
             "Instantiate", &ScriptEntity::Instantiate,
             "InstantiateCube", &ScriptEntity::InstantiateCube,
             "InstantiateSphere", &ScriptEntity::InstantiateSphere,
@@ -563,8 +574,10 @@ namespace Engine
             "PlayAudio", &ScriptEntity::PlayAudio,
             "StopAudio", &ScriptEntity::StopAudio,
             "SetAudioVolume", &ScriptEntity::SetAudioVolume,
+            "SetAudioDistance", &ScriptEntity::SetAudioDistance,
             "IsActive", &ScriptEntity::IsActive,
             "SetActive", &ScriptEntity::SetActive,
+            "SetActiveRecursive", &ScriptEntity::SetActiveRecursive,
             "SetParent", &ScriptEntity::SetParent,
             "HasMesh", &ScriptEntity::HasMesh,
             "HasRigidBody", &ScriptEntity::HasRigidBody,
@@ -575,6 +588,9 @@ namespace Engine
             "SetAlbedo", &ScriptEntity::SetAlbedo,
             "SetNormal", &ScriptEntity::SetNormal,
             "SetORM", &ScriptEntity::SetORM,
+            "SetBaseColor", &ScriptEntity::SetBaseColor,
+            "SetRoughness", &ScriptEntity::SetRoughness,
+            "SetMetallic", &ScriptEntity::SetMetallic,
             "SetLightColor", &ScriptEntity::SetLightColor,
             "SetLightIntensity", &ScriptEntity::SetLightIntensity,
             "SetSprite", &ScriptEntity::SetSprite,
@@ -637,6 +653,120 @@ namespace Engine
 
                 // Return 'nil' if the ray hit nothing
                 return sol::make_object(this->m_lua, sol::nil);
+            };
+
+        // Expose CastRayHit(originX, originY, originZ, dirX, dirY, dirZ) -> { entity, point, normal, distance } | nil
+        physicsTable["CastRayHit"] = [this, physicsManager](float ox, float oy, float oz, float dx, float dy, float dz) -> sol::object
+            {
+                if (!physicsManager) {
+                    return sol::make_object(this->m_lua, sol::nil);
+                }
+
+                Engine::Math::Ray ray;
+                ray.origin = DirectX::XMFLOAT3(ox, oy, oz);
+                ray.direction = DirectX::XMFLOAT3(dx, dy, dz);
+
+                Engine::RayHit hit = physicsManager->CastRayHit(ray, this->registry);
+                if (hit.hit) {
+                    sol::table result = this->m_lua.create_table();
+                    result["entity"] = ScriptEntity(hit.entity, this);
+                    result["point"] = hit.point;
+                    result["normal"] = hit.normal;
+                    result["distance"] = hit.distance;
+                    return result;
+                }
+
+                // OBB fallback for non-rigid-body entities (matches CastRay behavior)
+                DirectX::XMVECTOR dirVec = DirectX::XMLoadFloat3(&ray.direction);
+                float dirLenSq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(dirVec));
+                if (dirLenSq <= 1e-12f) {
+                    return sol::make_object(this->m_lua, sol::nil);
+                }
+                dirVec = DirectX::XMVector3Normalize(dirVec);
+                DirectX::XMStoreFloat3(&ray.direction, dirVec);
+
+                float closestDistance = FLT_MAX;
+                entt::entity hitEntity = entt::null;
+                auto view = this->registry.view<Engine::TransformComponent>();
+                for (auto entity : view)
+                {
+                    if (this->registry.all_of<Engine::RigidBodyComponent>(entity)) continue;
+                    if (entity == this->m_activeRenderCamera) continue;
+                    if (this->registry.all_of<Engine::NameComponent>(entity) &&
+                        !this->registry.get<Engine::NameComponent>(entity).isActive) continue;
+
+                    const auto& tc = view.get<Engine::TransformComponent>(entity);
+                    float dist = 0.0f;
+                    if (Engine::Math::RayIntersectsOBB(ray, tc.position, tc.scale, tc.rotation, dist) && dist < closestDistance) {
+                        closestDistance = dist;
+                        hitEntity = entity;
+                    }
+                }
+
+                if (hitEntity != entt::null) {
+                    DirectX::XMVECTOR originVec = DirectX::XMLoadFloat3(&ray.origin);
+                    DirectX::XMVECTOR hitPosVec = DirectX::XMVectorAdd(originVec, DirectX::XMVectorScale(dirVec, closestDistance));
+                    DirectX::XMFLOAT3 hitPos{};
+                    DirectX::XMStoreFloat3(&hitPos, hitPosVec);
+
+                    // Approximate surface normal from the closest local OBB face
+                    const auto& tc = this->registry.get<Engine::TransformComponent>(hitEntity);
+                    DirectX::XMVECTOR rotQ = DirectX::XMQuaternionNormalize(DirectX::XMLoadFloat4(&tc.rotation));
+                    DirectX::XMVECTOR localPos = DirectX::XMVector3Rotate(
+                        DirectX::XMVectorSubtract(hitPosVec, DirectX::XMLoadFloat3(&tc.position)),
+                        DirectX::XMQuaternionInverse(rotQ)
+                    );
+                    DirectX::XMFLOAT3 lp{};
+                    DirectX::XMStoreFloat3(&lp, localPos);
+                    float nx = fabsf(lp.x) / std::max(fabsf(tc.scale.x) * 0.5f, 1e-5f);
+                    float ny = fabsf(lp.y) / std::max(fabsf(tc.scale.y) * 0.5f, 1e-5f);
+                    float nz = fabsf(lp.z) / std::max(fabsf(tc.scale.z) * 0.5f, 1e-5f);
+                    DirectX::XMVECTOR localNormal = DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
+                    if (nx >= ny && nx >= nz)
+                        localNormal = DirectX::XMVectorSet(lp.x >= 0.0f ? 1.0f : -1.0f, 0.0f, 0.0f, 0.0f);
+                    else if (ny >= nx && ny >= nz)
+                        localNormal = DirectX::XMVectorSet(0.0f, lp.y >= 0.0f ? 1.0f : -1.0f, 0.0f, 0.0f);
+                    else
+                        localNormal = DirectX::XMVectorSet(0.0f, 0.0f, lp.z >= 0.0f ? 1.0f : -1.0f, 0.0f);
+
+                    DirectX::XMFLOAT3 worldNormal{};
+                    DirectX::XMStoreFloat3(&worldNormal, DirectX::XMVector3Rotate(localNormal, rotQ));
+
+                    sol::table result = this->m_lua.create_table();
+                    result["entity"] = ScriptEntity(hitEntity, this);
+                    result["point"] = hitPos;
+                    result["normal"] = worldNormal;
+                    result["distance"] = closestDistance;
+                    return result;
+                }
+
+                return sol::make_object(this->m_lua, sol::nil);
+            };
+
+        // Expose OverlapSphere(cx, cy, cz, radius) -> { Entity, ... }
+        physicsTable["OverlapSphere"] = [this, physicsManager](float cx, float cy, float cz, float radius) -> sol::table
+            {
+                sol::table result = this->m_lua.create_table();
+                if (!physicsManager) return result;
+
+                auto hits = physicsManager->OverlapSphere(DirectX::XMFLOAT3(cx, cy, cz), radius, this->registry);
+                for (size_t i = 0; i < hits.size(); ++i) {
+                    result[i + 1] = ScriptEntity(hits[i], this);
+                }
+                return result;
+            };
+
+        // Expose OverlapBox(cx, cy, cz, hx, hy, hz) -> { Entity, ... }
+        physicsTable["OverlapBox"] = [this, physicsManager](float cx, float cy, float cz, float hx, float hy, float hz) -> sol::table
+            {
+                sol::table result = this->m_lua.create_table();
+                if (!physicsManager) return result;
+
+                auto hits = physicsManager->OverlapBox(DirectX::XMFLOAT3(cx, cy, cz), DirectX::XMFLOAT3(hx, hy, hz), this->registry);
+                for (size_t i = 0; i < hits.size(); ++i) {
+                    result[i + 1] = ScriptEntity(hits[i], this);
+                }
+                return result;
             };
 
         // Global Scene Table

@@ -124,6 +124,8 @@ namespace Engine
                     writer.Key("Loop"); writer.Bool(ac.loop);
                     writer.Key("PlayOnCreate"); writer.Bool(ac.playOnCreate);
                     writer.Key("Volume"); writer.Double(ac.volume);
+                    writer.Key("MinDistance"); writer.Double(ac.minDistance);
+                    writer.Key("MaxDistance"); writer.Double(ac.maxDistance);
                     writer.EndObject();
                 }
 
@@ -469,14 +471,16 @@ namespace Engine
             }
 
             if (item.HasMember("AudioComponent")) {
-                scene.registry.emplace<AudioComponent>(entity, AudioComponent{
-                    item["AudioComponent"]["AudioID"].GetUint64(),
-                    item["AudioComponent"]["Is3D"].GetBool(),
-                    item["AudioComponent"]["Loop"].GetBool(),
-                    item["AudioComponent"]["PlayOnCreate"].GetBool(),
-                    static_cast<float>(item["AudioComponent"]["Volume"].GetDouble()),
-                    nullptr, false
-                    });
+                const auto& acObj = item["AudioComponent"];
+                AudioComponent ac{};
+                ac.audioID = acObj["AudioID"].GetUint64();
+                ac.is3D = acObj["Is3D"].GetBool();
+                ac.loop = acObj["Loop"].GetBool();
+                ac.playOnCreate = acObj["PlayOnCreate"].GetBool();
+                ac.volume = static_cast<float>(acObj["Volume"].GetDouble());
+                if (acObj.HasMember("MinDistance")) ac.minDistance = static_cast<float>(acObj["MinDistance"].GetDouble());
+                if (acObj.HasMember("MaxDistance")) ac.maxDistance = static_cast<float>(acObj["MaxDistance"].GetDouble());
+                scene.registry.emplace<AudioComponent>(entity, ac);
             }
 
             if (item.HasMember("SpriteRendererComponent")) {

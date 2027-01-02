@@ -148,6 +148,7 @@ struct AssetManager::TOCEntry
 
 - **コリジョンレイヤー**: `Layers::NON_MOVING` (`0`)、`Layers::MOVING` (`1`)。`BPLayerInterfaceImpl`、`ObjectVsBroadPhaseLayerFilterImpl`、`ObjectLayerPairFilterImpl` によって実装されています。
 - **`PhysicsContactListener`**: `JPH::ContactListener` を継承し、`OnContactValidate`、`OnContactAdded`、`OnContactPersisted`、`OnContactRemoved` をオーバーライドします。さらにメインスレッド上で Lua 衝突コールバックをディスパッチする `void FlushEvents()` を備えています。
+- **`RayHit`**: `{ entt::entity entity, DirectX::XMFLOAT3 point, DirectX::XMFLOAT3 normal, float distance, bool hit }`。
 - **`PhysicsManager` メソッド**:
     - `bool Initialize(Scene* scene)` / `void Shutdown()`
     - `void Update(float deltaTime)` — `deltaTime <= 1/30s` にクランプし、4回のコリジョンサブステップで Jolt を更新した後、`FlushEvents()` を呼び出します。
@@ -155,6 +156,9 @@ struct AssetManager::TOCEntry
     - `JPH::BodyID CreateRigidBody(entt::entity entity, const TransformComponent& tc, const RigidBodyComponent& rbc, const MeshManager& meshManager)`
     - `void RemoveRigidBody(JPH::BodyID bodyID)`
     - `entt::entity CastRay(const Math::Ray& ray, entt::registry& registry)`
+    - `RayHit CastRayHit(const Math::Ray& ray, entt::registry& registry)` — ヒットしたエンティティ、ワールド座標、表面法線、距離を返します。
+    - `std::vector<entt::entity> OverlapSphere(const DirectX::XMFLOAT3& center, float radius, entt::registry& registry)`
+    - `std::vector<entt::entity> OverlapBox(const DirectX::XMFLOAT3& center, const DirectX::XMFLOAT3& halfExtent, entt::registry& registry)`
     - `void ResetBodyTransform(const TransformComponent& tc, RigidBodyComponent& rbc, const MeshManager& meshManager)`
 
 ### `Engine::AudioManager` (`include/Engine/AudioManager.h`)
@@ -163,7 +167,8 @@ struct AssetManager::TOCEntry
 - `void PlaySound2D(UUID assetID, AssetManager& assetManager)` — ファイア・アンド・フォーゲット方式の簡易 2D 再生（Editor モード専用。VFS モードでは警告を出力します）。
 - `void* LoadSound(UUID assetID, AssetManager& assetManager, bool is3D, bool loop)` — 不透明な `AudioInstance*` ハンドルを返します。
 - `void PlayAudio(void* soundHandle)` / `void StopAudio(void* soundHandle)` / `void DestroyAudio(void* soundHandle)`
-- `void SetAudioPosition(void* soundHandle, float x, float y, float z)` / `void SetAudioVolume(void* soundHandle, float volume)`
+- `void SetAudioPosition(void* soundHandle, float x, float y, float z)` / `void SetAudioVolume(void* soundHandle, float volume)`（`[0.0f, 1.0f]` にクランプ）
+- `void SetAudioAttenuation(void* soundHandle, float minDistance, float maxDistance)` — `miniaudio` の 3D 減衰距離を設定します。
 - `void SetListenerPosition(float px, float py, float pz, float fx, float fy, float fz)`
 - `ma_engine* GetEngine() const`
 

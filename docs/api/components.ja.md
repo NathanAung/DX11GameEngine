@@ -178,8 +178,11 @@ enum class RBMotion { Static, Dynamic };
 | `loop` | `bool` | `false` | `true` の場合、連続ループ再生を行います。 |
 | `playOnCreate` | `bool` | `true` | Play モードの最初のフレームで自動的に再生を開始します。 |
 | `volume` | `float` | `1.0f` | 音量ゲイン倍率 (`[0.0f .. 1.0f]`)。 |
+| `minDistance` | `float` | `1.0f` | 3D 減衰の内側半径（この距離以内は最大音量）。 |
+| `maxDistance` | `float` | `50.0f` | 3D 減衰の外側半径（最大減衰距離）。 |
 | `soundHandle` | `void*` | `nullptr` | `AudioSystem` が管理する実行時の不透明な `AudioInstance*` ポインタ（シリアライズ対象外）。 |
 | `isPlaying` | `bool` | `false` | 実行時の再生状態フラグ（シリアライズ対象外）。 |
+| `hasAutoPlayed` | `bool` | `false` | `StopAudio()` 後に `playOnCreate` が次フレームで再再生されるのを防ぐ実行時フラグ（シリアライズ対象外）。 |
 
 ### `SpriteRendererComponent`
 | フィールド | 型 | デフォルト値 | 説明 |

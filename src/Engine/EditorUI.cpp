@@ -1111,6 +1111,12 @@ namespace Engine
                         // Slider clamps value between 0.0f (Mute) and 1.0f (Max)
                         ImGui::SliderFloat("Volume", &ac.volume, 0.0f, 1.0f);
 
+                        if (ac.is3D) {
+                            ImGui::DragFloat("Min Distance", &ac.minDistance, 0.25f, 0.0f, 1000.0f);
+                            ImGui::DragFloat("Max Distance", &ac.maxDistance, 0.5f, ac.minDistance, 5000.0f);
+                            if (ac.maxDistance < ac.minDistance) ac.maxDistance = ac.minDistance;
+                        }
+
                         // Rebuild handle if physical parameters change
                         if (is3dChanged || loopChanged) {
                             if (scene.GetAudioManager() && ac.soundHandle) {

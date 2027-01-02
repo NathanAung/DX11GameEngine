@@ -128,3 +128,25 @@ cmake --build out/build/x64-Release --config Release
 - [アセットの追加と管理](guides/adding-assets.md) — 3D モデル、PBR テクスチャマップ、オーディオクリップ、TrueType フォント、スカイボックスのインポート手順。
 - [シーンの作成・編集・エクスポート](guides/creating-scenes.md) — ビューポート操作、ギズモ、Hierarchy / Inspector ワークフロー、JSON シーン保存、スタンドアロンゲームのエクスポート。
 - [Lua ゲームプレイスクリプトの作成](guides/writing-scripts.md) — スクリプトのライフサイクル、移動制御、スポーン処理、レイキャスト、衝突判定、UI HUD 制御、よくある注意点。
+
+---
+
+## バージョン履歴
+
+### v1.1 — 安定性・バグ修正アップデート
+- **安全な Lua 衝突コールバック (`PhysicsManager.cpp`):** `ScriptEntity(otherEntity, m_scene)` を右辺値として渡すことで、`sol2` がダングリングなスタックポインタではなく Lua userdata へ値コピーするよう修正。また `sol::protected_function` で呼び出すことで、Lua エラー時の異常終了を防止しログ出力のみに改善。
+- **スタンドアロン再スタート時のビューポート修正 (`main.cpp`):** `g_windowWidth` / `g_windowHeight` を変更可能にして `SDL_WINDOWEVENT_SIZE_CHANGED` で更新し、`DIST_BUILD` の `Game.Restart()` 後に `ViewportComponent` の解像度を復元することで、UI テキストが `1280×720` に引き伸ばされてぼやける問題を修正。
+- **シャドウパスの有効フラグ判定 (`Systems.cpp`):** 平行光源のカスケードシャドウパスに欠けていた `NameComponent.isActive` チェックを追加し、無効化された平行光源が影を残す問題を解消。
+- **フォント仮想パスの書式統一 (`FontManager.cpp`):** `LoadFont` の `?size=` タグを整数表記（`std::to_string(static_cast<int>(fontSize))`）に統一し、`ScriptEntity::SetFont` との不一致による重複 UUID 生成を防止。
+- **`playOnCreate` 音源での `StopAudio()` 修正 (`Components.h`, `Systems.cpp`, `Scene.cpp`, `SceneSerializer.cpp`):** `AudioComponent` にランタイム用 `hasAutoPlayed` フラグを追加し、`StopAudio()` 呼び出し直後に次フレームで自動再生が再開してしまう問題を修正。
+- **アセットパスのスラッシュ正規化 (`AssetManager.cpp`):** `ImportAsset`・`LoadRegistry`・`MountVFS` でバックスラッシュ（`\`）をスラッシュ（`/`）へ正規化し、Windows 環境での重複登録を防止。
+- **スタンドアロン版の `Escape` キー制御 (`main.cpp`):** グローバルな `Escape` キー終了処理をエディタビルド（`#ifndef DIST_BUILD`）のみに限定し、スタンドアロンゲームでは Lua から `Key.Escape` と `Game.Quit()` で自由に扱えるよう改善。
+- **即時テレポート API (`ScriptEntity.h`, `Scene.cpp`):** `entity:Teleport(x, y, z)` を追加。`TransformComponent` の更新に加え、親子階層を考慮したワールド座標で Jolt 剛体を即時移動し、動的ボディの線速度・角速度をゼロにリセットします。
+- **オイラー角回転 API (`Scene.cpp`):** `TransformComponent` に `SetEulerRotation(pitchDeg, yawDeg, rollDeg)` と `GetEulerRotation()` を追加し、`Engine::Math::EulerDegreesToQuaternion` / `QuaternionToEulerDegrees` を再利用して度数法での回転操作に対応。
+- **実行時 PBR マテリアル変更 API (`ScriptEntity.h`, `Scene.cpp`):** `Entity` に `SetBaseColor(r, g, b, a)`、`SetRoughness(val)`、`SetMetallic(val)`（`[0.0, 1.0]` にクランプ）を追加。
+- **再帰的な有効・無効切り替え (`ScriptEntity.h`, `Scene.cpp`):** `entity:SetActiveRecursive(active)` を追加し、子孫エンティティ全体の `NameComponent::isActive` を一括で切り替え可能に（非アクティブ時でも `ScriptSystemUpdate` は継続動作）。
+- **拡張物理クエリ (`PhysicsManager.h/.cpp`, `Scene.cpp`):** 既存の `Physics.CastRay` の後方互換性を保ちつつ、`PhysicsManager::RayHit`、`CastRayHit`（Lua では `{ entity, point, normal, distance }` を返却・OBB フォールバック対応）、`OverlapSphere(cx, cy, cz, radius)`、`OverlapBox(cx, cy, cz, hx, hy, hz)` を追加。
+- **3D オーディオ減衰距離の制御 (`Components.h`, `AudioManager.h/.cpp`, `Systems.cpp`, `SceneSerializer.cpp`, `EditorUI.cpp`, `ScriptEntity.h`, `Scene.cpp`):** `AudioComponent` に `minDistance` (`1.0f`) と `maxDistance` (`50.0f`) を追加（JSON 読み込みは後方互換対応）。Inspector での編集、`AudioManager::SetAudioAttenuation`、Lua の `entity:SetAudioDistance(min, max)`、`AudioManager::SetAudioVolume` の `[0.0, 1.0]` クランプを実装。
+
+### v1.0 — 初回リリース
+- フォワード PBR + 3 カスケードシャドウ DX11 レンダラー、侵入型階層を持つ EnTT ECS、マルチスレッド Jolt Physics、サンドボックス Lua スクリプティング（`sol2`）、`miniaudio` 2D/3D 空間オーディオ、2D スプライト / TTF HUD、Dear ImGui + ImGuizmo エディタ、UUID `AssetRegistry.json`、`PAK2` VFS、ワンクリック単体ゲーム書き出しを搭載した初回リリース。
